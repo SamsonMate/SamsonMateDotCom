@@ -3,21 +3,39 @@ import { flushSync } from 'react-dom'
 import { gridHeight, hexLayout, openSizes } from '../utils/hexLayout'
 import Icon from '../components/Icon'
 import { github } from '../utils/icons'
-import { projects } from '../utils/projects'
+import { projects, type Project } from '../utils/projects'
 import './Projects.css'
 
-function Details({ project: p }: { project: (typeof projects)[number] }) {
+/** Shows the image, or its first frame while animations are paused (see Projects.css), because a GIF can't be paused */
+function Picture({ src, alt }: { src: string; alt: string }) {
+  const still = useRef<HTMLCanvasElement>(null)
+  return (
+    <>
+      <img src={src} alt={alt} onLoad={({ currentTarget: img }) => {
+        const canvas = still.current!
+        canvas.width = img.naturalWidth
+        canvas.height = img.naturalHeight
+        canvas.getContext('2d')!.drawImage(img, 0, 0)
+      }} />
+      <canvas ref={still} role="img" aria-label={alt} />
+    </>
+  )
+}
+
+/** measuring keeps the picture's space but doesn't load it */
+function Details({ project: p, measuring }: { project: Project; measuring?: boolean }) {
   return (
     <>
       <h3>{p.name}</h3>
       <p>{p.tech}{p.dates && ` | ${p.dates}`}</p>
+      {p.image && <div className="hex-picture">{!measuring && <Picture {...p.image} />}</div>}
       {p.bullets.length > 0 && <ul>{p.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
       {p.link && <p><a className="icon-link" href={p.link} target="_blank" rel="noreferrer"><Icon path={github} />View on GitHub</a></p>}
     </>
   )
 }
 
-// TODO: add a screenshot or GIF for each project
+// TODO: add a screenshot or GIF for each project (see image in projects.ts)
 function Projects() {
   const [query, setQuery] = useState('')
   const [openName, setOpenName] = useState<string | null>(null)
@@ -87,7 +105,7 @@ function Projects() {
       />
       {/* Hidden copies of every description, stacked, so the tallest one sets how much space to reserve */}
       <div className="hex-measure" ref={measureRef} aria-hidden="true">
-        {projects.map((p) => <div className="hex-content" key={p.name}><Details project={p} /></div>)}
+        {projects.map((p) => <div className="hex-content" key={p.name}><Details project={p} measuring /></div>)}
       </div>
       <ul className="hex-grid" ref={gridRef} style={{ height }}>
         {size.width > 0 && matches.map((p, i) => {

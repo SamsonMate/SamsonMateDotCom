@@ -80,7 +80,15 @@ src/
 | Section order or names | The `sections` list in `src/App.tsx` |
 | Colours | `src/palette.css` |
 
-Projects need a `name`, `tech` and `bullets` (which can be empty); `dates` and `link` are optional. The honeycomb and search pick up new ones automatically.
+Projects need a `name`, `tech` and `bullets` (which can be empty); `dates`, `link` and `image` are optional. The honeycomb and search pick up new ones automatically.
+
+To show a picture or GIF inside a project's hexagon, put the file in `public/projects/` and add this to the project:
+
+```ts
+image: { src: "/projects/fog-world.gif", alt: "The player grappling across the fog" },
+```
+
+It's shown at 320 × 180, so 640 × 360 looks sharp. Other shapes are fitted in without cropping. It only loads when the hexagon is opened, and GIFs hold still while animations are paused.
 
 ## How it works
 

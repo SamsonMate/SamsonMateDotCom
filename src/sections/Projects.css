@@ -127,6 +127,25 @@
   line-height: 1.25;
 }
 
+/* A fixed shape, so the space is right before the picture has loaded */
+.hex-picture {
+  width: min(100%, 20rem);
+  aspect-ratio: 16 / 9;
+  margin: 0.5rem auto;
+}
+
+.hex-picture > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* other shapes are fitted in whole, not cropped */
+}
+
+:root:not([data-motion="off"]) .hex-picture canvas,
+:root[data-motion="off"] .hex-picture img {
+  display: none;
+}
+
 .hex-content ul {
   margin: 0.5rem 0;
   padding-left: 1.2rem;
