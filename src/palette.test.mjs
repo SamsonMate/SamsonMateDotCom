@@ -25,10 +25,10 @@ const LARGE_TEXT_OR_OUTLINE = 3;
 const pairs = [
     ['text', 'background', TEXT], ['text', 'surface', TEXT],
     ['text-strong', 'background', TEXT], ['text-strong', 'surface', TEXT], ['text-strong', 'control', TEXT],
-    ['text-muted', 'surface', TEXT],
+    ['text-muted', 'surface', TEXT], ['text-faint', 'background', TEXT],
     ['link', 'background', TEXT], ['link', 'surface', TEXT],
-    ['on-accent', 'accent', TEXT],
-    ['accent', 'background', LARGE_TEXT_OR_OUTLINE], ['accent', 'surface', LARGE_TEXT_OR_OUTLINE],
+    ['on-accent', 'accent-fill', TEXT],
+    ['accent', 'background', TEXT], ['accent', 'surface', TEXT],
     ['border', 'background', LARGE_TEXT_OR_OUTLINE], ['border', 'surface', LARGE_TEXT_OR_OUTLINE],
 ];
 

@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import WireframeBG from './components/WireframeIcosahedron'
 import ThemeToggle from './components/ThemeToggle'
+import MotionToggle from './components/MotionToggle'
 import About from './sections/About'
 import Experience from './sections/Experience'
 import Projects from './sections/Projects'
 import Skills from './sections/Skills'
 import Contact from './sections/Contact'
+import { useMotion } from './utils/useMotion'
 
 const sections = [
   { id: 'about', label: 'About Me', Section: About },
@@ -23,6 +25,7 @@ const getScroller = () => {
 }
 
 function App() {
+  const [paused, toggleMotion] = useMotion()
   const [active, setActive] = useState('about')
 
   // Where the last jump landed: 'jumping' until the browser has moved the page, null when there was none
@@ -71,11 +74,12 @@ function App() {
 
   return (
     <div className="flex-container">
-      <WireframeBG className="bg-canvas" />
+      <WireframeBG paused={paused} />
       <nav className="nav">
         <div className="nav-title">
           <h1>Welcome.</h1>
           <ThemeToggle />
+          <MotionToggle paused={paused} onToggle={toggleMotion} />
         </div>
         <ul>
           {sections.map(({ id, label }) => (
@@ -92,6 +96,7 @@ function App() {
         {sections.map(({ id, Section }) => (
           <section key={id} id={id}><Section /></section>
         ))}
+        <a className="secret-link" href="/retro.html">Secret Cool Shape Sandbox</a>
       </main>
     </div>
   )

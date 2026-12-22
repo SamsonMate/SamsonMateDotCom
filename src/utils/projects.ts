@@ -32,7 +32,7 @@ export const projects: Project[] = [
         tech: "React, Node.js, Express",
         dates: "Sep – Dec 2025",
         bullets: [
-            "Built for the St. Margarets Bay Islands Nature Reserve with a 6-person team; as Scrum master, ran sprints in JIRA and reviewed and merged pull requests.",
+            "Led a 6-person development team for the St. Margarets Bay Islands Nature Reserve group; as Scrum master, ran sprints in JIRA and reviewed and merged pull requests.",
             "Built an image gallery where visitors upload photos, staff approve them and approved photos go live on the site.",
             "Designed accessible, mobile-first pages, tested with Cypress and GitHub Actions CI.",
         ],

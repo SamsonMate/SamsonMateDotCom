@@ -28,7 +28,7 @@ function Contact() {
 
   return (
     <>
-      <h1>Contact</h1>
+      <h2>Contact</h2>
       <ul className="contact-list">
         {links.map(({ label, href, icon }) => (
           <li key={label}><a className="icon-link" href={href}><Icon path={icon} />{label}</a></li>

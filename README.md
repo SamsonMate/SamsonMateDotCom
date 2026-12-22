@@ -8,7 +8,8 @@ Built with **React 19**, **TypeScript** and **Vite**, with plain CSS. The honeyc
 
 - [Honeycomb of projects](#hexagon-tiling) that grow in place when opened and push their neighbours aside
 - [Live project search](#project-search)
-- [Drifting 3D wireframe](#moving-background) behind the page
+- [Two drifting 3D wireframes](#moving-background) in the style of an old vector monitor, with a pause button
+- A [secret sandbox](#secret-sandbox), linked from the bottom of the page
 - [Light and dark themes](#colours-and-themes) from one colour palette
 - [Navigation](#navigation) that highlights the section you're reading
 - Layouts for desktop and phones
@@ -32,26 +33,38 @@ Then open <http://localhost:5173>.
 | `npm run build` | Type-checks, then builds the site into `dist/` |
 | `npm run preview` | Serves the built site locally |
 | `npm run lint` | Runs ESLint |
-| `npm test` | Checks the hexagon layout and colour contrast |
+| `npm test` | Checks the hexagon layout, movement, physics and colour contrast |
 
 ## Project structure
 
 ```text
-index.html             Page shell; applies the saved theme before the first paint
+index.html             Page shell, description and link preview tags
+retro.html             Page shell of the secret sandbox
+public/
+  _headers             Security headers, read by Cloudflare
+  preview.png          Picture shown when the site is shared
+  theme.js             Applies the saved theme before the first paint
 src/
   App.tsx              Section list, navigation and scroll highlighting
+  Sandbox.tsx          The secret sandbox
   palette.css          Every colour on the site
   palette.test.mjs     Contrast checks for those colours
   index.css, App.css   Base styles and page layout
-  components/          Background wireframe, theme switch and icons
+  components/          Background, theme switch, pause button and icons
   sections/            One file per section of the page
   utils/
     projects.ts        Project data
     skills.ts          Skill data
     hexLayout.ts       Hexagon positions
     hexLayout.test.ts  Checks for those positions
+    drawShapes.ts      Drawing the 3D shapes in each style
+    drift.ts           Movement of the background shapes
+    drift.test.ts      Checks for that movement
+    toyPhysics.ts      Flinging and collisions in the sandbox
+    toyPhysics.test.ts Checks for those physics
     icons.ts           Shared icon paths
     geometry.ts        3D points, rotation and projection
+    useMotion.ts       Whether animations are paused
 ```
 
 ## Editing the content
@@ -61,6 +74,7 @@ src/
 | Projects | `src/utils/projects.ts` |
 | Tech Skills | `src/utils/skills.ts` |
 | About, experience, contact | The matching file in `src/sections/` |
+| Resume PDF | Overwrite `public/resume.pdf`, without a phone number |
 | Section order or names | The `sections` list in `src/App.tsx` |
 | Colours | `src/palette.css` |
 
@@ -98,15 +112,29 @@ It matches parts of words (`java` finds JavaScript) but doesn't correct typos. T
 
 ### Moving background
 
-The shape is an icosahedron: 12 points joined by 30 edges, drawn on a `<canvas>` without a 3D library. For each frame, the code:
+Both shapes are icosahedrons: 12 points joined by 30 edges, drawn on a `<canvas>` without a 3D library. For each frame, the code:
 
 1. Rotates every point around the Y and X axes.
 2. Projects it to 2D, so nearer points spread out more than distant ones.
-3. Draws the edges faintly, then the points on top.
+3. Draws the edges faintly, then the points on top. The last few frames are drawn again, fainter each time, which leaves the trail of an old vector monitor. Points behind text fade further, so they don't get in the way of reading.
 
-The drift is separate from the spin. The shape travels in a straight line until it nears an edge, then steers gradually back toward the middle. The turning circle is sized so that it curves away before reaching the edge.
+The drift is separate from the spin. Each shape travels in a straight line until it nears an edge, then steers gradually back toward the middle. When the two touch, each one's movement is mirrored away from the other, and both spin faster for a moment. `drift.test.ts` simulates 20 minutes on five screen sizes to check that they never overlap or leave the screen.
 
-Size and speed scale with the screen, and movement is based on elapsed time, so it looks the same on a 60Hz or 144Hz monitor.
+Size and speed scale with the screen, and movement is based on elapsed time, so it looks the same on a 60Hz or 144Hz monitor. The background redraws only 24 times a second, which suits the look and saves battery.
+
+The pause button stops the background and every other animation, and the choice is remembered. Visitors whose device is set to reduce motion start with it paused.
+
+### Secret sandbox
+
+The grey link at the bottom of the page opens a page for playing with the shapes. You can fling them around, drop them in the recycle bin, create new ones (up to 10), and switch between pixel art, vector and modern styles.
+
+The pixel art style works out which squares of a coarse grid each line passes through and fills them in without smoothing.
+
+The shapes have their own physics here, in `toyPhysics.ts`. Letting go of one keeps the speed your pointer had. Bigger shapes are heavier, and a collision keeps the total momentum but loses some energy, so both shapes are knocked away, spin faster and wobble for a moment. Flung shapes slow down gradually until they're drifting again.
+
+The rotation seed is turned into a starting angle, tilt, speed and direction of spin, so the same number always gives the same rotation.
+
+A canvas is just a picture to the browser, so every shape has an invisible round button on top of it. That's what you grab, and it also makes the shapes work with a keyboard: arrow keys move the selected one and Delete removes it.
 
 ### Colours and themes
 
@@ -117,7 +145,7 @@ Size and speed scale with the screen, and movement is based on elapsed time, so 
 
 Styles use roles only, never raw colours, so a change in one place applies everywhere. Blue always means "interactive or selected". `palette.test.mjs` checks that text and outlines meet the WCAG contrast minimums in both themes.
 
-The site follows the visitor's system theme until they use the switch, then remembers their choice in `localStorage`. `light-dark()` needs a browser from about mid-2024 or later.
+The site follows the visitor's system theme until they use the switch, then remembers their choice in `localStorage`. The build uses Lightning CSS to rewrite `light-dark()` for older browsers.
 
 ### Navigation
 
@@ -129,7 +157,7 @@ A plain `mailto:` link does nothing for visitors without an email app set up. Th
 
 ## Deployment
 
-`npm run build` produces a static site in `dist/` that any static host can serve. `wrangler.jsonc` sets it up for Cloudflare Workers.
+`npm run build` produces a static site in `dist/` that any static host can serve. `wrangler.jsonc` sets it up for Cloudflare Workers, and `public/_headers` allows only the site's own scripts and styles. Anything loaded from another site, such as analytics, has to be added there.
 
 To deploy on every push, import this repo in the Cloudflare dashboard under **Workers & Pages** with:
 
@@ -145,6 +173,6 @@ To deploy by hand, run those two commands locally.
 
 This site was developed with the assistance of Claude Opus 5.5 and 5.6, AI models by Anthropic, under human oversight and verification.
 
-Icons are from [Bootstrap Icons](https://icons.getbootstrap.com) (MIT). The font is [IBM Plex Mono](https://github.com/IBM/plex) (SIL Open Font License).
+Icons are from [Bootstrap Icons](https://icons.getbootstrap.com) (MIT). The font is [IBM Plex Mono](https://github.com/IBM/plex), and the sandbox uses [Silkscreen](https://fonts.google.com/specimen/Silkscreen) (both SIL Open Font License).
 
 The code is licensed under the [GNU General Public License v3.0](LICENSE).

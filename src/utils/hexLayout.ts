@@ -5,7 +5,7 @@ const MAX_COLUMNS = 3;
 const CLOSED_SCALE = 0.72;
 // On pages narrower than this (phones) the cells form a small centred block, and an open one takes the whole width
 const NARROW_PAGE = 432;
-const NARROW_CELL = 0.32;
+const NARROW_CELL = 0.355;
 const HOVER_SCALE = 1.08;
 const SQRT3 = Math.sqrt(3);
 

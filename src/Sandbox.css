@@ -1,0 +1,244 @@
+/* A black and white pixel interface. Everything lines up to one pixel size, and blue means selected or hovered. */
+.sandbox {
+  --px: 4px;
+  /* Four shadows without corners make a stepped pixel border */
+  --pixel-border: 0 calc(-1 * var(--px)) var(--text-strong), 0 var(--px) var(--text-strong),
+    calc(-1 * var(--px)) 0 var(--text-strong), var(--px) 0 var(--text-strong);
+
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--text-strong);
+  font: 1rem/1.5 Silkscreen, 'IBM Plex Mono', monospace; /* sharpest at multiples of 8px */
+  -webkit-font-smoothing: none;
+}
+
+.play-area {
+  position: relative;
+  flex: 1 0 14rem; /* on very short screens the page scrolls instead of squashing it */
+  overflow: hidden;
+  user-select: none;
+}
+
+.play-area .bg-canvas {
+  position: absolute;
+}
+
+.pixel-button {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  margin: var(--px); /* room for the border, which is outside the box */
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0;
+  box-shadow: var(--pixel-border);
+  background: var(--background);
+  color: var(--text-strong);
+  font: inherit;
+  transition: none;
+}
+
+.pixel-button:hover, .bin.open {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.pixel-button:active {
+  transform: translateY(var(--px));
+}
+
+.sandbox :is(a, button, input):focus-visible, .segments label:focus-within:has(:focus-visible) {
+  outline: var(--px) solid var(--accent);
+  outline-offset: var(--px);
+}
+
+.back-button {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  padding: 0.25rem 1rem;
+  font-size: 1.5rem;
+}
+
+/* Sits on top of a drawn shape; size and position are set in Sandbox.tsx */
+.shape-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%; /* only the round part can be grabbed */
+  background: none;
+  cursor: grab;
+  touch-action: none; /* dragging shouldn't scroll the page */
+}
+
+.shape-handle:active {
+  cursor: grabbing;
+}
+
+.sandbox .shape-handle:focus-visible {
+  outline: none; /* the corner brackets show it instead */
+}
+
+/* Four corner brackets around the selected shape */
+.shape-handle[aria-pressed="true"]::before, .shape-handle:focus-visible::before {
+  --line: linear-gradient(var(--accent), var(--accent));
+  --long: calc(5 * var(--px));
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--px));
+  pointer-events: none;
+  background:
+    var(--line) 0 0 / var(--long) var(--px), var(--line) 0 0 / var(--px) var(--long),
+    var(--line) 100% 0 / var(--long) var(--px), var(--line) 100% 0 / var(--px) var(--long),
+    var(--line) 0 100% / var(--long) var(--px), var(--line) 0 100% / var(--px) var(--long),
+    var(--line) 100% 100% / var(--long) var(--px), var(--line) 100% 100% / var(--px) var(--long);
+  background-repeat: no-repeat;
+}
+
+.bin {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: flex;
+  padding: 0.75rem;
+}
+
+.bin svg {
+  overflow: visible;
+}
+
+.bin:hover .bin-lid, .bin.open .bin-lid {
+  transform: translate(1px, -2px); /* in the icon's own pixels */
+}
+
+.bin-tip {
+  position: absolute;
+  right: 6.5rem;
+  bottom: 2.1rem;
+  z-index: 2;
+  visibility: hidden;
+  padding: 0.25rem 0.75rem;
+  background: var(--text-strong);
+  color: var(--background);
+  pointer-events: none;
+}
+
+.bin:hover + .bin-tip, .bin:focus-visible + .bin-tip {
+  visibility: visible;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem;
+  border-top: var(--px) solid var(--text-strong);
+}
+
+.segments {
+  display: flex;
+  margin: var(--px);
+  box-shadow: var(--pixel-border);
+}
+
+.segments label {
+  position: relative;
+  cursor: pointer;
+}
+
+.segments label + label {
+  border-left: var(--px) solid var(--text-strong);
+}
+
+.segments input { /* invisible, but still there for keyboards and screen readers */
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segments span {
+  display: block;
+  padding: 0.5rem 0.75rem;
+}
+
+.segments :checked + span, .segments label:hover span {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.field input[type="text"] {
+  box-sizing: border-box;
+  width: 4.5rem;
+  height: 2.5rem;
+  margin: var(--px);
+  padding: 0 0.5rem;
+  border: none;
+  border-radius: 0;
+  box-shadow: var(--pixel-border);
+  background: var(--background);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.field input[type="range"] {
+  appearance: none;
+  width: 8rem;
+  height: 2.5rem;
+  margin: 0;
+  /* the track */
+  background: linear-gradient(var(--text-strong), var(--text-strong)) center / 100% var(--px) no-repeat;
+  cursor: pointer;
+}
+
+.field input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: 0;
+  background: var(--text-strong);
+}
+
+.field input[type="range"]::-moz-range-thumb {
+  width: 1rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: 0;
+  background: var(--text-strong);
+}
+
+.field input[type="range"]:hover::-webkit-slider-thumb {
+  background: var(--accent);
+}
+
+.field input[type="range"]:hover::-moz-range-thumb {
+  background: var(--accent);
+}
+
+/* The main action is filled in */
+.create:not(:hover) {
+  background: var(--text-strong);
+  color: var(--background);
+}
+
+.create:disabled {
+  background: var(--background);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}

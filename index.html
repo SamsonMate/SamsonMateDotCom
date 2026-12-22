@@ -4,14 +4,18 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/supercoil.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-      // Before the first paint, so the page doesn't flash the wrong theme
-      try {
-        const theme = localStorage.getItem('theme')
-        if (theme) document.documentElement.dataset.theme = theme
-      } catch { /* storage blocked: follow the system theme */ }
-    </script>
-    <title>SamsonMate</title>
+    <script src="/theme.js"></script>
+    <title>Samson Mate | Computer Science student</title>
+    <meta name="description" content="Computer Science student at Saint Mary's University in Halifax. Projects, experience and tech skills." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://samsonmate.com/" />
+    <meta property="og:title" content="Samson Mate | Computer Science student" />
+    <meta property="og:description" content="Computer Science student at Saint Mary's University in Halifax. Projects, experience and tech skills." />
+    <meta property="og:image" content="https://samsonmate.com/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta property="og:image:alt" content="Samson Mate, Computer Science student, beside a honeycomb of projects" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>
