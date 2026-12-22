@@ -1,5 +1,6 @@
 #root {
   height: 100vh;
+  height: 100dvh; /* leaves out the phone's address bar */
   background-color: var(--background);
   overflow-x: hidden;
 }
@@ -64,6 +65,24 @@
   transform: translateX(1.4rem);
 }
 
+.motion-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border-color: var(--border);
+  border-radius: 50%;
+}
+
+:root[data-motion="off"] * {
+  transition: none !important;
+  animation: none !important;
+}
+
 .nav ul {
   padding-left: 0;
   list-style-type: none;
@@ -104,25 +123,41 @@
   font-size: larger;
 }
 
-.content h1 {
-  margin-bottom: 1vh;
+.content h2 {
+  margin: 0.67em 0 1vh;
+  line-height: 1.1;
   font-size: min(3.2em, 5.5vw); /* keeps the longest title on one line beside the nav */
   white-space: nowrap;
 }
 
+/* Section titles are h2, so what's under them is one level down too */
+.content h3 {
+  margin: 0.83em 0;
+  font-size: 1.5em;
+}
+
+.content h4 {
+  margin: 1em 0;
+  font-size: 1.17em;
+}
+
 /* The empty text after the slash stops screen readers from reading the brackets out */
-.content h1::before {
+.content h2::before {
+  content: "<> "; /* for browsers that don't know the next line */
   content: "<> " / "";
 }
 
-.content h1::after {
+.content h2::after {
+  content: " <>";
   content: " <>" / "";
 }
 
-@media (max-width: 768px) { /* Mobile styles (Change to height/width ratio)*/
+/* Phones and small tablets held upright. Sideways ones are short but wide enough for the side nav. */
+@media (max-width: 559px), (max-width: 768px) and (min-height: 501px) {
   .flex-container {
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
   }
 
@@ -143,10 +178,10 @@
   }
 
   .nav-title h1 {
-    font-size: min(3.2rem, 13vw);
+    font-size: min(3.2rem, 12vw);
   }
 
-  .content h1 {
+  .content h2 {
     font-size: min(3.2em, 8.3vw); /* the longest title still fits on the smallest phones */
   }
 
@@ -168,6 +203,22 @@
   }
 }
 
+/* Narrow and short, such as a laptop at 400% zoom: the nav scrolls away so it can't cover the page */
+@media (max-width: 559px) and (max-height: 500px) {
+  .flex-container {
+    height: auto;
+    overflow: visible;
+  }
+
+  .nav {
+    position: static;
+  }
+
+  .content {
+    overflow: visible;
+  }
+}
+
 .content > section {
   display: flow-root; /* keeps the heading's top margin inside the section */
   padding-bottom: 2rem;
@@ -175,6 +226,15 @@
 
 .content > section + section {
   border-top: 1px solid var(--text-strong);
+}
+
+.secret-link {
+  display: block;
+  width: fit-content;
+  margin: 1rem auto;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-faint);
 }
 
 .contact-list {
@@ -210,6 +270,11 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
+}
+
+.project-search::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 .skills-list dt {
@@ -271,6 +336,6 @@
 }
 
 .email-prompt a:hover, .email-prompt button:hover {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
 }

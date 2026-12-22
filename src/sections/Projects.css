@@ -67,8 +67,12 @@
   .hex-button {
     gap: 0.25rem;
     padding: 0 5%;
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     letter-spacing: -0.04em;
+  }
+
+  .hex-button span {
+    font-size: 0.87em;
   }
 }
 
@@ -86,7 +90,7 @@
 }
 
 .hex-close:hover {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
 }
 
@@ -113,12 +117,12 @@
   transform: none;
 }
 
-.hex-content h2, .hex-content > p {
+.hex-content h3, .hex-content > p {
   margin: 0.4rem 0;
   text-align: center;
 }
 
-.hex-content h2 {
+.hex-content h3 {
   font-size: 1.35rem;
   line-height: 1.25;
 }
@@ -135,7 +139,7 @@
     line-height: 1.4;
   }
 
-  .hex-content h2 {
+  .hex-content h3 {
     font-size: 1.15rem;
   }
 

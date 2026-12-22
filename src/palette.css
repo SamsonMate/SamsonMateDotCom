@@ -45,10 +45,12 @@
   --text:         light-dark(var(--grey-1000), var(--grey-200)); /* body text                 */
   --text-strong:  light-dark(var(--grey-1000), var(--grey-0));   /* nav, icons, dividers      */
   --text-muted:   light-dark(var(--grey-1000), var(--grey-300)); /* secondary text            */
+  --text-faint:   light-dark(var(--grey-500), var(--grey-400));  /* the secret link           */
   --border:       light-dark(var(--grey-500), var(--grey-500));  /* resting outlines          */
   --divider:      light-dark(var(--grey-300), var(--grey-700));  /* faint, decorative lines   */
-  --accent:       light-dark(var(--blue-600), var(--blue-600));  /* hover and selected        */
-  --on-accent:    light-dark(var(--grey-0),   var(--grey-0));    /* text on top of accent     */
+  --accent:       light-dark(var(--blue-600), var(--blue-500));  /* hover and selected        */
+  --accent-fill:  light-dark(var(--blue-600), var(--blue-600));  /* solid blue buttons        */
+  --on-accent:    light-dark(var(--grey-0),   var(--grey-0));    /* text on solid blue        */
   --link:         light-dark(var(--blue-600), var(--blue-500));  /* links in text             */
   --backdrop:     rgb(0 0 0 / 0.6);                              /* dims the page behind a prompt */
 }

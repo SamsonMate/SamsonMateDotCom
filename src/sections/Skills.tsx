@@ -3,7 +3,7 @@ import { skillGroups } from '../utils/skills'
 function Skills() {
   return (
     <>
-      <h1>Tech Skills</h1>
+      <h2>Tech Skills</h2>
       <dl className="skills-list">
         {skillGroups.map((group) => (
           <div key={group.name}>

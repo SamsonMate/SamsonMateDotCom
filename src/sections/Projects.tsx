@@ -9,7 +9,7 @@ import './Projects.css'
 function Details({ project: p }: { project: (typeof projects)[number] }) {
   return (
     <>
-      <h2>{p.name}</h2>
+      <h3>{p.name}</h3>
       <p>{p.tech}{p.dates && ` | ${p.dates}`}</p>
       {p.bullets.length > 0 && <ul>{p.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
       {p.link && <p><a className="icon-link" href={p.link} target="_blank" rel="noreferrer"><Icon path={github} />View on GitHub</a></p>}
@@ -51,7 +51,13 @@ function Projects() {
   const toggle = (index: number, name: string | null) => {
     justToggled.current = true
     flushSync(() => setOpenName(name))
-    gridRef.current!.children[index].querySelector('button')!.focus({ preventScroll: true })
+    const cell = gridRef.current!.children[index]
+    cell.querySelector('button')!.focus({ preventScroll: true })
+    // With animations off there is no transition to wait for (see onTransitionEnd)
+    if (document.documentElement.dataset.motion === 'off') {
+      justToggled.current = false
+      cell.scrollIntoView({ block: 'nearest' })
+    }
   }
 
   // From all projects, not just the matches, so searching never changes it
@@ -67,7 +73,7 @@ function Projects() {
 
   return (
     <>
-      <h1>Projects</h1>
+      <h2>Projects</h2>
       <input
         type="search"
         className="project-search"

@@ -1,140 +1,106 @@
-import React, { useRef, useEffect } from "react";
-import {
-    createIcosahedronPoints,
-    rotateX,
-    rotateY,
-    project
-} from "../utils/geometry";
-import type { Point3D } from "../utils/geometry";
+import { useEffect, useRef } from 'react'
+import { moveShapes, type Shape } from '../utils/drift'
+import { addFrame, animate, drawScene, fitCanvas, FPS, points, type Scene } from '../utils/drawShapes'
 
-// 🔁 Rotation speed constant (adjust this value)
-const ROTATION_SPEED = 0.002;
-// Drift per 60fps frame, and graphic size, both as a fraction of the smaller screen dimension
-const DRIFT_SPEED = 0.0008;
-const SCREEN_FRACTION = 0.6;
-// The geometry is laid out for a 600px square and scaled to fit
-const BASE_SIZE = 600;
+// Sizes are a fraction of the smaller screen dimension
+const SIZES = [0.5, 0.33]
+const BEHIND_TEXT = 0.3
+const TEXT = '.nav a, .nav h1, .content > section > :is(h2, h3, h4, p, ul:not(.hex-grid), dl)'
 
-interface WireframeIcosahedronProps {
-    className?: string;
+function WireframeBG({ paused }: { paused: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  // Kept between effects, so pausing doesn't move the shapes
+  const shapesRef = useRef<Shape[]>([])
+  const sceneRef = useRef<Scene>({ trail: [], strength: 1 })
+
+  useEffect(() => {
+    const canvas = canvasRef.current!
+    const scene = sceneRef.current
+    const glow = scene.glow ??= SIZES.map(() => points.map(() => 1))
+    let textLines: DOMRect[] = []
+    let textAge = Infinity
+    let width = 0
+    let height = 0
+
+    const findText = () => {
+      const range = document.createRange()
+      textLines = [...document.querySelectorAll(TEXT)].flatMap((element) => {
+        range.selectNodeContents(element)
+        return [...range.getClientRects()].filter((r) => r.bottom > 0 && r.top < height)
+      })
+    }
+
+    const draw = (fade: number) => {
+      scene.trail[0].forEach((shape, i) => shape.forEach(([x, y], dot) => {
+        const behindText = textLines.some((r) => x > r.left - 4 && x < r.right + 4 && y > r.top && y < r.bottom)
+        glow[i][dot] += ((behindText ? BEHIND_TEXT : 1) - glow[i][dot]) * fade
+      }))
+      drawScene(canvas, scene, 'vector')
+    }
+
+    const drawStill = () => {
+      findText()
+      draw(1)
+    }
+
+    const resize = () => {
+      const { innerWidth, innerHeight } = window
+      const small = Math.min(innerWidth, innerHeight)
+      if (shapesRef.current.length === 0) {
+        shapesRef.current = [
+          { x: innerWidth * 0.5, y: innerHeight * 0.4, size: 0, heading: 0.6, angle: 0, kick: 0 },
+          { x: innerWidth * 0.8, y: innerHeight * 0.75, size: 0, heading: 3.6, angle: 1, kick: 0 },
+        ]
+      } else if (width > 0) {
+        // Keep the same relative spot on screen when the window changes size
+        for (const s of shapesRef.current) {
+          s.x *= innerWidth / width
+          s.y *= innerHeight / height
+        }
+        scene.trail = []
+      }
+      width = innerWidth
+      height = innerHeight
+      shapesRef.current.forEach((s, i) => { s.size = small * SIZES[i] })
+      fitCanvas(canvas, width, height)
+      moveShapes(shapesRef.current, width, height, 0)
+      if (scene.trail.length === 0) addFrame(scene, shapesRef.current)
+      drawStill()
+    }
+
+    const step = (frames: number) => {
+      textAge += frames
+      if (textAge > 12) {
+        findText()
+        textAge = 0
+      }
+      moveShapes(shapesRef.current, width, height, frames)
+      addFrame(scene, shapesRef.current)
+      draw(1 - 0.9 ** frames)
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+    const stop = paused ? undefined : animate(FPS.vector, step)
+
+    // While paused nothing redraws by itself, so follow scrolling and theme changes
+    const systemTheme = window.matchMedia('(prefers-color-scheme: light)')
+    const themeSwitch = new MutationObserver(drawStill)
+    if (paused) {
+      window.addEventListener('scroll', drawStill, true)
+      systemTheme.addEventListener('change', drawStill)
+      themeSwitch.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+    }
+    return () => {
+      stop?.()
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('scroll', drawStill, true)
+      systemTheme.removeEventListener('change', drawStill)
+      themeSwitch.disconnect()
+    }
+  }, [paused])
+
+  return <canvas ref={canvasRef} className="bg-canvas" aria-hidden="true" />
 }
 
-const WireframeIcosahedron: React.FC<WireframeIcosahedronProps> = ({ className }) => {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const pointsRef = useRef<Point3D[]>(createIcosahedronPoints());
-    const angleRef = useRef(0);
-
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-
-        const width = BASE_SIZE;
-        const height = BASE_SIZE;
-
-        let size = 0;
-        let maxX = 0;
-        let maxY = 0;
-        let x = 0;
-        let y = 0;
-        let heading = 0.6; // radians
-        let frame = 0;
-        let last = performance.now();
-
-        const resize = () => {
-            // Keep the same relative spot on screen when the window changes size
-            const relX = maxX ? x / maxX : 0.5;
-            const relY = maxY ? y / maxY : 0.5;
-            size = Math.min(window.innerWidth, window.innerHeight) * SCREEN_FRACTION;
-            maxX = window.innerWidth - size;
-            maxY = window.innerHeight - size;
-            x = relX * maxX;
-            y = relY * maxY;
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = canvas.height = Math.round(size * dpr);
-            canvas.style.width = canvas.style.height = `${size}px`;
-        };
-
-        const animate = () => {
-            // 60fps frames elapsed, so speed is the same on any monitor; capped after a hidden tab
-            const now = performance.now();
-            const frames = Math.min((now - last) * 0.06, 6);
-            last = now;
-            angleRef.current += ROTATION_SPEED * frames;
-
-            // Drift, curving back toward the middle when near an edge
-            const step = (size / SCREEN_FRACTION) * DRIFT_SPEED * frames;
-            const margin = Math.min(maxX, maxY) * 0.36;
-            if (x < margin || x > maxX - margin || y < margin || y > maxY - margin) {
-                const toMiddle = Math.atan2(maxY / 2 - y, maxX / 2 - x) - heading;
-                const shortestTurn = Math.atan2(Math.sin(toMiddle), Math.cos(toMiddle));
-                // A U-turn is at most two turning radii deep, so half the margin always fits on screen
-                const maxTurn = step / (margin / 2);
-                heading += Math.max(-maxTurn, Math.min(maxTurn, shortestTurn));
-            }
-            x += Math.cos(heading) * step;
-            y += Math.sin(heading) * step;
-            canvas.style.transform = `translate(${x}px, ${y}px)`;
-
-            const scale = canvas.width / BASE_SIZE;
-            ctx.setTransform(scale, 0, 0, scale, 0, 0);
-            ctx.clearRect(0, 0, width, height);
-            // Set in CSS, so it follows the theme
-            ctx.strokeStyle = ctx.fillStyle = getComputedStyle(canvas).color;
-
-            // Apply 3D rotation to all points using the current angle
-            const rotated = pointsRef.current.map((p) => {
-                let rotatedPoint = rotateY(p, angleRef.current);
-                rotatedPoint = rotateX(rotatedPoint, angleRef.current);
-                return rotatedPoint;
-            });
-
-            // Draw connections (edges)
-            ctx.globalAlpha = 0.25;
-            rotated.forEach((point) => {
-                const [x1, y1] = project(point, width, height);
-                point.connections.forEach((connIdx) => {
-                    const connected = rotated[connIdx];
-                    const [x2, y2] = project(connected, width, height);
-
-                    ctx.beginPath();
-                    ctx.moveTo(x1, y1);
-                    ctx.lineTo(x2, y2);
-                    ctx.lineWidth = 1;
-                    ctx.stroke();
-                });
-            });
-
-            // Draw vertices
-            ctx.globalAlpha = 1;
-            rotated.forEach((point) => {
-                const [x, y] = project(point, width, height);
-                ctx.beginPath();
-                ctx.arc(x, y, 4, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            frame = requestAnimationFrame(animate);
-        };
-
-        resize();
-        window.addEventListener("resize", resize);
-        animate();
-        return () => {
-            cancelAnimationFrame(frame);
-            window.removeEventListener("resize", resize);
-        };
-    }, []);
-
-    return (
-        <canvas
-            ref={canvasRef}
-            className={className}
-            aria-hidden="true"
-        />
-    );
-};
-
-export default WireframeIcosahedron;
+export default WireframeBG
