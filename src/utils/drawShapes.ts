@@ -1,4 +1,4 @@
-import { createIcosahedronPoints, project, rotateX, rotateY } from './geometry'
+import { createIcosahedronPoints, icosahedronEdges as edges, project, rotateX, rotateY } from './geometry'
 
 export type ShapeStyle = 'pixel' | 'vector' | 'modern'
 /** squash flattens the shape along squashX/squashY, from 0 (not at all) to 1 */
@@ -16,7 +16,6 @@ const TRAIL = 13 // frames the vector style remembers
 const BASE_SIZE = 600
 
 export const points = createIcosahedronPoints()
-const edges = points.flatMap((p, from) => p.connections.filter((to) => to > from).map((to) => [from, to]))
 
 const corners = (shapes: Drawable[]) => shapes.map(({ x, y, size, angle, tilt = 0, squash = 0, squashX = 0, squashY = 0 }) => points.map((p): Point => {
   const [px, py] = project(rotateX(rotateY(p, angle), angle + tilt), BASE_SIZE, BASE_SIZE)

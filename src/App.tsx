@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import './App.css'
 import WireframeBG from './components/WireframeIcosahedron'
 import ThemeToggle from './components/ThemeToggle'
@@ -23,6 +23,9 @@ const getScroller = () => {
   const content = document.querySelector('.content')!
   return getComputedStyle(content).overflowY === 'auto' ? content : document.getElementById('root')!
 }
+
+// These clicks open a new tab or window, so this page stays where it is
+const opensElsewhere = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey
 
 function App() {
   const [paused, toggleMotion] = useMotion()
@@ -84,7 +87,7 @@ function App() {
         <ul>
           {sections.map(({ id, label }) => (
             <li key={id}>
-              <a className="navButton" href={`#${id}`} onClick={() => jumpTo(id)} aria-current={active === id ? 'location' : undefined}>
+              <a className="navButton" href={`#${id}`} onClick={(e) => { if (!opensElsewhere(e)) jumpTo(id) }} aria-current={active === id ? 'location' : undefined}>
                 &lt;&gt; {label}
               </a>
             </li>

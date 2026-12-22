@@ -25,7 +25,7 @@ export const projects: Project[] = [
             "Programmed most of the gameplay on a 3-person team: player movement, weapons, a grappling hook, AI for over a dozen enemy types, and the HUD.",
             "Built a real-time fog system that redraws only the map chunks that changed, every 10 frames, to improve performance.",
         ],
-        link: "https://github.com/DenzHa24/Fog-World", // private until teammate makes it public
+        link: "https://github.com/DenzHa24/Fog-World",
     },
     {
         name: "Woodland Conservation Website",

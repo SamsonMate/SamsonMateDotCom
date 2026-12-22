@@ -9,9 +9,11 @@ import { keepInside, moveToys, type Toy } from './utils/toyPhysics'
 import { useMotion } from './utils/useMotion'
 
 type Sample = { x: number; y: number; time: number }
-// share is the size as a fraction of the play area's smaller side; grab is from the pointer to the shape's centre
-type SandboxToy = Toy & { share: number; grabX: number; grabY: number; path: Sample[] }
+// share is the size as a fraction of the play area's smaller side; grab is from the pointer to the shape's centre;
+// press is where the pointer went down, and dragged is whether it has moved away from there since
+type SandboxToy = Toy & { share: number; grabX: number; grabY: number; pressX: number; pressY: number; dragged: boolean; path: Sample[] }
 
+const DRAG_DISTANCE = 5 // pixels; less than this is a click with an unsteady hand
 const MAX_SHAPES = 10 // more than this can't always fit without overlapping
 const LOOKS: { value: ShapeStyle; label: string }[] = [
   { value: 'pixel', label: 'Pixel art' },
@@ -35,7 +37,7 @@ function rotationFrom(seed: number) {
 
 const newToy = (x: number, y: number, share: number, seed: number): SandboxToy => ({
   x, y, share, ...rotationFrom(seed), size: 0, vx: 0, vy: 0, kick: 0,
-  held: false, fromX: x, fromY: y, grabX: 0, grabY: 0, path: [],
+  held: false, fromX: x, fromY: y, grabX: 0, grabY: 0, pressX: 0, pressY: 0, dragged: false, path: [],
   squash: 0, squashX: 0, squashY: 0, hitAge: 0, hitStrength: 0,
 })
 
@@ -150,6 +152,9 @@ function Sandbox() {
     toy.held = true
     toy.grabX = toy.x - event.clientX
     toy.grabY = toy.y - event.clientY
+    toy.pressX = event.clientX
+    toy.pressY = event.clientY
+    toy.dragged = false
     toy.fromX = toy.x
     toy.fromY = toy.y
     toy.path = []
@@ -159,6 +164,7 @@ function Sandbox() {
   const drag = (event: PointerEvent, id: number) => {
     const toy = toys.current.get(id)!
     if (!toy.held) return
+    toy.dragged ||= Math.hypot(event.clientX - toy.pressX, event.clientY - toy.pressY) > DRAG_DISTANCE
     toy.x = event.clientX + toy.grabX
     toy.y = event.clientY + toy.grabY
     keepInside(toy, area.current.width, area.current.height)
@@ -166,7 +172,7 @@ function Sandbox() {
     // While playing, the next frame moves the others out of the way
     if (paused) step(0)
     else render()
-    setOverBin(isOverBin(toy, event))
+    setOverBin(toy.dragged && isOverBin(toy, event))
   }
 
   const drop = (event: PointerEvent, id: number) => {
@@ -176,8 +182,8 @@ function Sandbox() {
     toy.held = false
     if (paused) toy.vx = toy.vy = 0
     setOverBin(false)
-    // A cancelled drag, such as an incoming call, shouldn't delete anything
-    if (event.type === 'pointerup' && isOverBin(toy, event)) remove(id)
+    // A click, or a drag cancelled by something like an incoming call, shouldn't delete anything
+    if (event.type === 'pointerup' && toy.dragged && isOverBin(toy, event)) remove(id)
   }
 
   const pressKey = (event: KeyboardEvent, id: number) => {
