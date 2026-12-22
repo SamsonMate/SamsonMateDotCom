@@ -1,0 +1,150 @@
+.hex-grid {
+  position: relative;
+  max-width: 52rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The hexagon itself is the outline colour; ::before is the fill, inset by the outline width */
+.hex, .hex::before {
+  clip-path: polygon(
+    50% 0, 100% var(--cap), 100% calc(100% - var(--cap)),
+    50% 100%, 0 calc(100% - var(--cap)), 0 var(--cap)
+  );
+  transition: transform 0.35s ease, width 0.35s ease, height 0.35s ease, clip-path 0.35s ease, background-color 0.2s;
+}
+
+.hex {
+  --line: 2px;
+  container-type: size; /* lets the text below scale with the hexagon */
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--border);
+  outline: none;
+}
+
+.hex::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--line) * 1.1547) var(--line); /* 2/sqrt(3) keeps the slanted edges as thick as the straight ones */
+  background: var(--surface);
+}
+
+.hex:hover, .hex.open, .hex:has(.hex-button:focus-visible) {
+  --line: 4px;
+  background: var(--accent);
+}
+
+.hex.open {
+  z-index: 1;
+}
+
+.hex-button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 8%;
+  border: none;
+  outline: none; /* focus is shown by the blue outline of the hexagon */
+  background: none;
+  color: var(--text-strong);
+  font-size: clamp(0.7rem, 8cqw, 1.05rem);
+  line-height: 1.25;
+}
+
+.hex-button span {
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+
+@container (max-width: 145px) { /* small hexagons: tighter text so nothing is cut off */
+  .hex-button {
+    gap: 0.25rem;
+    padding: 0 5%;
+    font-size: 0.65rem;
+    letter-spacing: -0.04em;
+  }
+}
+
+.hex-close {
+  position: absolute;
+  top: calc(var(--cap) * 0.45);
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 0.35rem 0.8rem;
+  border-color: var(--accent);
+  background: var(--control);
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.hex-close:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.hex-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  padding: 0 1.75rem;
+  font-size: 1rem;
+  animation: hex-content-in 0.35s ease;
+}
+
+.hex-measure {
+  display: grid;
+  position: absolute;
+  visibility: hidden;
+}
+
+.hex-measure .hex-content {
+  position: static;
+  grid-area: 1 / 1;
+  transform: none;
+}
+
+.hex-content h2, .hex-content > p {
+  margin: 0.4rem 0;
+  text-align: center;
+}
+
+.hex-content h2 {
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.hex-content ul {
+  margin: 0.5rem 0;
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 480px) { /* phones: smaller text keeps the open hexagon short */
+  .hex-content {
+    padding: 0 1.1rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .hex-content h2 {
+    font-size: 1.15rem;
+  }
+
+  .hex-close {
+    padding: 0.25rem 0.7rem;
+    font-size: 0.9rem;
+  }
+}
+
+@keyframes hex-content-in {
+  from { opacity: 0; }
+}
