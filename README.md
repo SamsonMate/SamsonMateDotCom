@@ -16,7 +16,7 @@ Built with **React 19**, **TypeScript** and **Vite**, with plain CSS. The honeyc
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org) 20.19+ or 22.12+. The tests need 22.18+, because they run TypeScript directly.
+You need [Node.js](https://nodejs.org) 22.18 or newer, because the tests run TypeScript directly.
 
 ```sh
 git clone https://github.com/SamsonMate/SamsonMateDotCom.git
@@ -30,10 +30,12 @@ Then open <http://localhost:5173>.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the dev server and reloads on save |
-| `npm run build` | Type-checks, then builds the site into `dist/` |
+| `npm run build` | Runs the tests and type-checks, then builds the site into `dist/` |
 | `npm run preview` | Serves the built site locally |
 | `npm run lint` | Runs ESLint |
 | `npm test` | Checks the hexagon layout, movement, physics and colour contrast |
+
+`overrides` in `package.json` keeps `minimatch`, a package ESLint uses, on version 6. Newer versions pull in `@isaacs/nonrecursive-glob-match`, which is left out on purpose.
 
 ## Project structure
 
@@ -41,7 +43,7 @@ Then open <http://localhost:5173>.
 index.html             Page shell, description and link preview tags
 retro.html             Page shell of the secret sandbox
 public/
-  _headers             Security headers, read by Cloudflare
+  _headers             Security and caching headers, read by Cloudflare
   preview.png          Picture shown when the site is shared
   theme.js             Applies the saved theme before the first paint
 src/
@@ -158,6 +160,8 @@ A plain `mailto:` link does nothing for visitors without an email app set up. Th
 ## Deployment
 
 `npm run build` produces a static site in `dist/` that any static host can serve. `wrangler.jsonc` sets it up for Cloudflare Workers, and `public/_headers` allows only the site's own scripts and styles, plus Cloudflare Web Analytics for visitor statistics. Anything else loaded from another site has to be added there.
+
+The build runs the tests first, so a change that fails them never goes live.
 
 To deploy on every push, import this repo in the Cloudflare dashboard under **Workers & Pages** with:
 

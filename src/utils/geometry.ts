@@ -2,7 +2,6 @@ export type Point3D = {
     x: number;
     y: number;
     z: number;
-    connections: number[];
 };
 
 export const rotateY = (point: Point3D, angle: number): Point3D => {
@@ -37,63 +36,29 @@ export const project = (point: Point3D, width: number, height: number): [number,
 export const createIcosahedronPoints = (): Point3D[] => {
     const t = (1 + Math.sqrt(5)) / 2;
     const s = 100; // scale
-    const vertices: Point3D[] = [
-        { x: -1, y: t, z: 0, connections: [] },
-        { x: 1, y: t, z: 0, connections: [] },
-        { x: -1, y: -t, z: 0, connections: [] },
-        { x: 1, y: -t, z: 0, connections: [] },
+    return [
+        { x: -1, y: t, z: 0 },
+        { x: 1, y: t, z: 0 },
+        { x: -1, y: -t, z: 0 },
+        { x: 1, y: -t, z: 0 },
 
-        { x: 0, y: -1, z: t, connections: [] },
-        { x: 0, y: 1, z: t, connections: [] },
-        { x: 0, y: -1, z: -t, connections: [] },
-        { x: 0, y: 1, z: -t, connections: [] },
+        { x: 0, y: -1, z: t },
+        { x: 0, y: 1, z: t },
+        { x: 0, y: -1, z: -t },
+        { x: 0, y: 1, z: -t },
 
-        { x: t, y: 0, z: -1, connections: [] },
-        { x: t, y: 0, z: 1, connections: [] },
-        { x: -t, y: 0, z: -1, connections: [] },
-        { x: -t, y: 0, z: 1, connections: [] },
+        { x: t, y: 0, z: -1 },
+        { x: t, y: 0, z: 1 },
+        { x: -t, y: 0, z: -1 },
+        { x: -t, y: 0, z: 1 },
     ].map((p) => ({ ...p, x: p.x * s, y: p.y * s, z: p.z * s }));
-
-    // Define the 30 unique edges of the icosahedron using vertex indices
-    const edges = [
-        [0, 11],
-        [0, 5],
-        [0, 1],
-        [0, 7],
-        [0, 10],
-        [1, 5],
-        [1, 9],
-        [1, 8],
-        [1, 7],
-        [2, 11],
-        [2, 10],
-        [2, 3],
-        [2, 4],
-        [2, 6],
-        [3, 4],
-        [3, 9],
-        [3, 8],
-        [3, 6],
-        [4, 9],
-        [4, 11],
-        [4, 5],
-        [5, 11],
-        [5, 9],
-        [6, 10],
-        [6, 8],
-        [6, 7],
-        [7, 10],
-        [7, 8],
-        [8, 9],
-        [10, 11],
-    ];
-
-    // Add connections based on edges
-    edges.forEach(([a, b]) => {
-        vertices[a].connections.push(b);
-        vertices[b].connections.push(a);
-    });
-
-    return vertices;
 };
 
+/** The 30 lines of the icosahedron, as pairs of indexes into its points */
+export const icosahedronEdges = [
+    [0, 11], [0, 5], [0, 1], [0, 7], [0, 10], [1, 5],
+    [1, 9], [1, 8], [1, 7], [2, 11], [2, 10], [2, 3],
+    [2, 4], [2, 6], [3, 4], [3, 9], [3, 8], [3, 6],
+    [4, 9], [4, 11], [4, 5], [5, 11], [5, 9], [6, 10],
+    [6, 8], [6, 7], [7, 10], [7, 8], [8, 9], [10, 11],
+];

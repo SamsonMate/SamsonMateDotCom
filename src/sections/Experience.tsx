@@ -2,7 +2,6 @@ function Experience() {
   return (
     <>
       <h2>Experience</h2>
-      {/* TODO: export the resume PDF without phone number to public/resume.pdf */}
       <p><a href="/resume.pdf" target="_blank" rel="noreferrer">Download resume (PDF)</a></p>
 
       <h3>Education</h3>
