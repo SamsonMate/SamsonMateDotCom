@@ -157,7 +157,7 @@ A plain `mailto:` link does nothing for visitors without an email app set up. Th
 
 ## Deployment
 
-`npm run build` produces a static site in `dist/` that any static host can serve. `wrangler.jsonc` sets it up for Cloudflare Workers, and `public/_headers` allows only the site's own scripts and styles. Anything loaded from another site, such as analytics, has to be added there.
+`npm run build` produces a static site in `dist/` that any static host can serve. `wrangler.jsonc` sets it up for Cloudflare Workers, and `public/_headers` allows only the site's own scripts and styles, plus Cloudflare Web Analytics for visitor statistics. Anything else loaded from another site has to be added there.
 
 To deploy on every push, import this repo in the Cloudflare dashboard under **Workers & Pages** with:
 
