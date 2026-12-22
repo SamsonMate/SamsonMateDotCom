@@ -4,6 +4,8 @@ export type Project = {
     dates?: string;
     bullets: string[];
     link?: string;
+    /** A picture or GIF in public/projects/, and a description of it for people who can't see it */
+    image?: { src: string; alt: string };
 }
 
 export const projects: Project[] = [
@@ -36,7 +38,7 @@ export const projects: Project[] = [
             "Built an image gallery where visitors upload photos, staff approve them and approved photos go live on the site.",
             "Designed accessible, mobile-first pages, tested with Cypress and GitHub Actions CI.",
         ],
-        // link pending team/client OK
+        link: "https://github.com/RedactedWoodlandProject/WoodlandConservationWebsite",
     },
     {
         name: "Superpixel Image Classifier GCN",
@@ -45,12 +47,13 @@ export const projects: Project[] = [
         bullets: [
             "Built a graph neural network that classifies images from superpixel graphs, using the 60,000-image CIFAR-10 dataset.",
         ],
+        link: "https://github.com/SamsonMate/Superpixel_Image_Classification_GCN_3834",
     },
     {
         name: "Error-correcting code simulations",
         tech: "Python, NumPy",
         bullets: [],
-        // link once the "definitely has bugs" line is out of the repo's README
+        link: "https://github.com/SamsonMate/ErrorCorrectionCodeTestScripts",
     },
     {
         name: "Personal website",
