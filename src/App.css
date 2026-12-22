@@ -124,12 +124,11 @@
     flex-direction: column;
     height: 100vh;
     overflow: hidden;
-    padding-left: 5vw;
   }
 
   .nav {
     align-self: auto;
-    padding-right: 0;
+    padding: 0 5vw;
   }
 
   .nav ul {
@@ -148,7 +147,7 @@
   }
 
   .content h1 {
-    font-size: min(3.2em, 9vw); /* the longest title still fits on the smallest phones */
+    font-size: min(3.2em, 8.3vw); /* the longest title still fits on the smallest phones */
   }
 
   .navButton {
@@ -156,8 +155,7 @@
   }
 
   .content {
-    width: 95vw;
-    padding-left: 0;
+    padding: 0 5vw; /* same on both sides, so the dividing lines are centred */
     border-left: none;
     border-top: 1px solid var(--divider); /* the nav is above the content here */
     overflow-y: auto;
