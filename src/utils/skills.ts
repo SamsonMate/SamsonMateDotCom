@@ -1,137 +1,106 @@
-
-type Skill = {
-    title?: string;
-    description?: string;
-}
-
-export const languages: Skill[] = [
+export const skillGroups: { name: string; skills: string[] }[] = [
     {
-        title: "Python",
-        description: `
-        Learned through school and personal projects.\n
-        Applied in graph creation (matlab), small scripts, networking (TCP and UDP sockets),
-        and game development (pygame).
-        `,
+        name: "Programming languages",
+        skills: [
+            "Java",
+            "Python",
+            "C",
+            "C#",
+            "JavaScript",
+            "TypeScript",
+            "HTML/CSS",
+            "SQL",
+            "x86 assembly",
+            "Lisp and Pascal (some experience)",
+        ],
     },
     {
-        title: "Java",
-        description: `
-        Learned through school and personal tinkering.\n
-        Applied in various course work, REGEX handling (manual),
-        and game modding (Minecraft).
-        `,
+        name: "Web development",
+        skills: [
+            "React",
+            "Node.js and Express",
+            "MySQL/PostgreSQL",
+            "Deploying a site (hosting, domain)",
+            "Mobile-first, accessible responsive design",
+            "File upload handling and moderation workflows",
+        ],
     },
     {
-        title: "C/C++",
-        description: `
-        Learned through school and personal tinkering.\n
-        Applied in various course work, OS programming, small scripts, node networking,
-        and game engine development.
-        `,
+        name: "Machine learning and data",
+        skills: [
+            "PyTorch and PyTorch Geometric",
+            "NetworkX",
+            "NumPy, pandas, matplotlib",
+            "Convolutional neural networks and graph-based machine learning",
+            "Using LLMs effectively for development and research",
+            "Prompt engineering",
+            "Graph neural networks (GCN, GAT)",
+            "Graph centrality and community detection",
+            "Statistical analysis: t-tests, p-values, confidence intervals, linear regression",
+            "Jupyter notebooks and Google Colab",
+        ],
     },
     {
-        title: "HTML/CSS/JS/TS",
-        description: `
-        Learned through school and personal projects.\n
-        Applied in various course work, and web development for both myself and clients.
-        `,
+        name: "Developer tools",
+        skills: [
+            "Git/GitHub",
+            "Docker",
+            "Bash scripting",
+            "VS Code and IntelliJ",
+            "Linux/Ubuntu and UNIX",
+            "JIRA",
+            "Unity (C# scripting)",
+            "Wireshark",
+            "MCP (Model Context Protocol)",
+            "Microsoft Office (Excel and others)",
+            "Microsoft Azure (cloud data collection)",
+            "Cloudflare (DNS and domain management)",
+            "Claude Code and AI-assisted development",
+        ],
     },
     {
-        title: "Bash",
-        description: `
-        Learned through school and personal projects.\n
-        Applied in various course work, small scripts/automations, and Linux server management.
-        `,
+        name: "Testing and process",
+        skills: [
+            "CI/CD with GitHub Actions",
+            "End-to-end testing with Cypress",
+            "Usability testing with real users",
+            "Agile/Scrum",
+            "Requirements gathering and user stories",
+            "UML and architecture diagrams",
+            "HCI methods: personas, heuristic evaluation",
+        ],
     },
     {
-        title: "SQL",
-        description: `
-        Learned through school and personal projects.\n
-        Applied in principles of programming course work, 
-        and a private DB for a discord bot.
-        `,
+        name: "Technical areas",
+        skills: [
+            "Data structures and algorithms",
+            "Big-O complexity analysis",
+            "Object-oriented design (Java)",
+            "Digital logic and computer architecture",
+            "Compilers and program execution",
+            "Operating systems, multithreading, concurrency and parallel computation",
+            "Mutexes, semaphores and deadlock",
+            "Memory management and virtual memory",
+            "Computer networking, error detection and correction",
+            "TCP/IP, the OSI model and HTTP",
+            "Network setup: DNS, reverse proxy, VPN",
+            "Self-hosting with Docker on a Raspberry Pi",
+            "Network science",
+            "Numerical methods, floating-point error, forward and backward error analysis",
+            "Cryptography basics and modular arithmetic",
+            "Quantum computing basics (Shor's algorithm)",
+            "AI search algorithms",
+            "A*, minimax and constraint satisfaction",
+            "Problem formulation for AI",
+            "UX design",
+            "Statistics",
+            "Calculus and differential equations",
+            "Discrete mathematics: logic, graph theory, combinatorics",
+            "Formal proofs (number theory, analysis)",
+            "Linear algebra",
+            "Automata, formal languages and regular expressions",
+            "Physics and quantitative modelling",
+            "Performance tuning and profiling",
+        ],
     },
-    {
-        title: "Assembly",
-        description: `
-        Learned through school.\n
-        Applied in Digital Logic and Architecture course work.
-        `,
-    },
-];
-
-export const libraries: Skill[] = [
-    {
-        title: "React",
-        description: `
-        Learned through school and personal projects.\n
-        Applied in this website, other client websites, and various course work.
-        `,
-    },
-    {
-        title: "Matlab",
-        description: `
-        Learned through school.\n
-        Applied in graph creation and data analysis course work.
-        `,
-    },
-];
-
-
-export const tools: Skill[] = [
-    {
-        title: "Vite",
-        description: `
-        Learned through school and personal projects.\n
-        Applied in this website, course work, and other client websites.
-        `,
-    },
-    {
-        title: "NGINX/NGINX Proxy Manager",
-        description: `
-        Learned through personal projects.\n
-        Applied in hosting and proxying this website.
-        `,
-    },
-    {
-        title: "Docker",
-        description: `
-        Learned through personal projects.\n
-        Applied in hosting this website and deploying it to my server.
-        `,
-    },
-    {
-        title: "Cypress",
-        description: `
-        Learned through school.\n
-        Applied in software testing for a client website.
-        `,
-    },
-    {
-        title: "Git/GitHub",
-        description: `
-        Learned through school and personal projects.\n
-        Applied in version control for this website, other client websites, and various course work.
-        `,
-    },
-    {
-        title: "Basic Data Structures",
-        description: `
-        Learned through various school work and personal projects.\n
-        Applied in use of arrays, lists, queues, trees, heaps, maps, hashing.
-        `,
-    },
-];
-
-
-export const other: Skill[] = [
-    {
-        title: "Leadership",
-        description: "The ability to motivate, guide, and inspire individuals or teams.",
-    },
-    {
-        title: "Communication",
-        description: "The effective exchange of information, ideas, and feelings.",
-    },
-    // Add more interpersonal skills here
 ];

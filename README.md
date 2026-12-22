@@ -1,75 +1,150 @@
-# React + TypeScript + Vite
+# SamsonMate.com
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My personal website: a single scrolling page with my experience, projects, my tech skills and how to contact me.
 
-Currently, two official plugins are available:
+Built with **React 19**, **TypeScript** and **Vite**, with plain CSS. The honeycomb, background animation, search and theming are written from scratch, with no UI, animation or layout library.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- [Honeycomb of projects](#hexagon-tiling) that grow in place when opened and push their neighbours aside
+- [Live project search](#project-search)
+- [Drifting 3D wireframe](#moving-background) behind the page
+- [Light and dark themes](#colours-and-themes) from one colour palette
+- [Navigation](#navigation) that highlights the section you're reading
+- Layouts for desktop and phones
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Getting started
 
-Note: This will impact Vite dev & build performances.
+You need [Node.js](https://nodejs.org) 20.19+ or 22.12+. The tests need 22.18+, because they run TypeScript directly.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+git clone https://github.com/SamsonMate/SamsonMateDotCom.git
+cd SamsonMateDotCom
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Then open <http://localhost:5173>.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the dev server and reloads on save |
+| `npm run build` | Type-checks, then builds the site into `dist/` |
+| `npm run preview` | Serves the built site locally |
+| `npm run lint` | Runs ESLint |
+| `npm test` | Checks the hexagon layout and colour contrast |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project structure
+
+```text
+index.html             Page shell; applies the saved theme before the first paint
+src/
+  App.tsx              Section list, navigation and scroll highlighting
+  palette.css          Every colour on the site
+  palette.test.mjs     Contrast checks for those colours
+  index.css, App.css   Base styles and page layout
+  components/          Background wireframe, theme switch and icons
+  sections/            One file per section of the page
+  utils/
+    projects.ts        Project data
+    skills.ts          Skill data
+    hexLayout.ts       Hexagon positions
+    hexLayout.test.ts  Checks for those positions
+    icons.ts           Shared icon paths
+    geometry.ts        3D points, rotation and projection
 ```
+
+## Editing the content
+
+| To change | Edit |
+|---|---|
+| Projects | `src/utils/projects.ts` |
+| Tech Skills | `src/utils/skills.ts` |
+| About, experience, contact | The matching file in `src/sections/` |
+| Section order or names | The `sections` list in `src/App.tsx` |
+| Colours | `src/palette.css` |
+
+Projects need a `name`, `tech` and `bullets` (which can be empty); `dates` and `link` are optional. The honeycomb and search pick up new ones automatically.
+
+## How it works
+
+### Hexagon tiling
+
+CSS has no honeycomb layout, so `hexLayout.ts` calculates the centre and size of every hexagon. React passes those to CSS, which draws the shapes with `clip-path` and animates between positions.
+
+**Resting grid.** Every second row is shifted by half a hexagon. With hexagon width `w` and gap `g`, centres are `w + g` apart across and `(w + g) × √3/2` apart down. That makes the gap the same 12px along all six edges.
+
+**Rows.** There are 3 hexagons per row, or 2 on narrow screens. On phones they're smaller and sit in a centred block. A row can't hold just one: a leftover takes a neighbour from the row above, so 7 projects become 3, 2, 2. The exception is an odd number in the 2-column layout, where the last row keeps one.
+
+**Hover.** The hexagon grows by 8%. Each of the others slides away in the direction of the edge facing it, so no gap gets smaller.
+
+**Opening.** The hexagon grows around its own centre, and the rest shrink to one smaller size and slot back together around it:
+
+1. Hexagons in the same row stay on their side of it. In the top or bottom row they also slide half a row, so the next row can share the space beside it.
+2. The other rows fill in from the outside. For each hexagon, the code works out every line it could rest against: the page edges, 12px from each hexagon already placed, and half a hexagon either side of the open one's tip.
+3. Where two of those lines cross is a snug spot. The free one closest to the hexagon's place in the honeycomb wins, as long as its row stays in order and on the same side of the open one.
+4. On phones there's no room beside it, so earlier hexagons go above it and later ones below.
+5. If the result would reach the search bar or the next section, everything moves together to stay clear.
+
+**Reserved space.** The section is always tall enough for any project to be open, so opening one never moves the rest of the page. That height comes from the longest description, measured from hidden copies.
+
+`hexLayout.test.ts` tries many combinations of page width, project count, text height and open or hovered hexagon. It checks that nothing overlaps, leaves the reserved space or swaps places, that every hexagon is slotted against another, and that the row rule holds.
+
+### Project search
+
+The search box filters as you type. It splits the query into words, ignores capitals, and keeps a project only if **every** word appears somewhere in its name, tech, dates or description. Word order doesn't matter, so `python network` and `network python` give the same results.
+
+It matches parts of words (`java` finds JavaScript) but doesn't correct typos. The remaining hexagons then slide together into a new honeycomb.
+
+### Moving background
+
+The shape is an icosahedron: 12 points joined by 30 edges, drawn on a `<canvas>` without a 3D library. For each frame, the code:
+
+1. Rotates every point around the Y and X axes.
+2. Projects it to 2D, so nearer points spread out more than distant ones.
+3. Draws the edges faintly, then the points on top.
+
+The drift is separate from the spin. The shape travels in a straight line until it nears an edge, then steers gradually back toward the middle. The turning circle is sized so that it curves away before reaching the edge.
+
+Size and speed scale with the screen, and movement is based on elapsed time, so it looks the same on a 60Hz or 144Hz monitor.
+
+### Colours and themes
+
+`palette.css` has two layers:
+
+- **Shades** are the raw blues and greys, numbered from light (50) to dark (950 and up).
+- **Roles** say what a colour is for, such as `--text`, `--surface` or `--accent`. Each picks one shade for light mode and one for dark, using CSS `light-dark()`.
+
+Styles use roles only, never raw colours, so a change in one place applies everywhere. Blue always means "interactive or selected". `palette.test.mjs` checks that text and outlines meet the WCAG contrast minimums in both themes.
+
+The site follows the visitor's system theme until they use the switch, then remembers their choice in `localStorage`. `light-dark()` needs a browser from about mid-2024 or later.
+
+### Navigation
+
+Sections are only as tall as their content, so a short one near the end may never reach the top of the screen. To highlight it anyway, the code uses an invisible marker that slides from the top of the screen to the bottom as you scroll through the page. The section under the marker is highlighted.
+
+### Email prompt
+
+A plain `mailto:` link does nothing for visitors without an email app set up. The email button opens a small prompt instead, with the choice of an email app, Gmail or copying the address.
+
+## Deployment
+
+`npm run build` produces a static site in `dist/` that any static host can serve. `wrangler.jsonc` sets it up for Cloudflare Workers.
+
+To deploy on every push, import this repo in the Cloudflare dashboard under **Workers & Pages** with:
+
+| Setting | Value |
+|---|---|
+| Project name | `samsonmate-dot-com` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+To deploy by hand, run those two commands locally.
+
+## Credits and licence
+
+This site was developed with the assistance of Claude Opus 5.5 and 5.6, AI models by Anthropic, under human oversight and verification.
+
+Icons are from [Bootstrap Icons](https://icons.getbootstrap.com) (MIT). The font is [IBM Plex Mono](https://github.com/IBM/plex) (SIL Open Font License).
+
+The code is licensed under the [GNU General Public License v3.0](LICENSE).

@@ -1,53 +1,98 @@
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import WireframeBG from './components/WireframeIcosahedron'
-import SkillsTable from './components/SkillsTable'
-import { languages, libraries, tools, other } from './utils/skills'
+import ThemeToggle from './components/ThemeToggle'
+import About from './sections/About'
+import Experience from './sections/Experience'
+import Projects from './sections/Projects'
+import Skills from './sections/Skills'
+import Contact from './sections/Contact'
+
+const sections = [
+  { id: 'about', label: 'About Me', Section: About },
+  { id: 'experience', label: 'Experience', Section: Experience },
+  { id: 'projects', label: 'Projects', Section: Projects },
+  { id: 'skills', label: 'Tech Skills', Section: Skills },
+  { id: 'contact', label: 'Contact', Section: Contact },
+]
+
+// #root scrolls on desktop, .content on mobile (see App.css)
+const getScroller = () => {
+  const content = document.querySelector('.content')!
+  return getComputedStyle(content).overflowY === 'auto' ? content : document.getElementById('root')!
+}
 
 function App() {
+  const [active, setActive] = useState('about')
+
+  // Where the last jump landed: 'jumping' until the browser has moved the page, null when there was none
+  const landed = useRef<number | 'jumping' | null>(null)
+
+  const jumpTo = (id: string) => {
+    landed.current = 'jumping'
+    setTimeout(() => { landed.current = getScroller().scrollTop })
+    setActive(id)
+  }
+
+  useEffect(() => {
+    const update = () => {
+      const scroller = getScroller()
+      const { scrollTop, scrollHeight, clientHeight } = scroller
+      // Keep the section the visitor picked, even when it's too close to the end to reach the top, until they scroll
+      if (landed.current === 'jumping' || landed.current === scrollTop) return
+      landed.current = null
+      // The marker slides from the top of the screen to the bottom as the page scrolls,
+      // so every section gets highlighted whatever its height
+      const progress = scrollTop / Math.max(1, scrollHeight - clientHeight)
+      const marker = scroller.getBoundingClientRect().top + progress * clientHeight
+      const current = sections.filter(
+        ({ id }) => document.getElementById(id)!.getBoundingClientRect().top <= marker + 1
+      ).at(-1)
+      setActive(current?.id ?? 'about')
+    }
+    // The browser looks for the #section before React has rendered it, so jump there ourselves,
+    // right after this render so the project grid has its height
+    const linked = window.location.hash.slice(1)
+    const jump = setTimeout(() => {
+      if (!sections.some(({ id }) => id === linked)) return update()
+      document.getElementById(linked)!.scrollIntoView()
+      landed.current = getScroller().scrollTop
+      setActive(linked)
+    })
+    // Capture, because scroll events don't bubble
+    window.addEventListener('scroll', update, true)
+    window.addEventListener('resize', update)
+    return () => {
+      clearTimeout(jump)
+      window.removeEventListener('scroll', update, true)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   return (
     <div className="flex-container">
-      <section className="nav">
-        <h1>Welcome.</h1>
+      <WireframeBG className="bg-canvas" />
+      <nav className="nav">
+        <div className="nav-title">
+          <h1>Welcome.</h1>
+          <ThemeToggle />
+        </div>
         <ul>
-          <li><a className="navButton" href="#">&lt;&gt; Home</a></li>
-          <li><a className="navButton" href="#skills">&lt;&gt; Skills</a></li>
-          <li><a className="navButton" href="#projects">&lt;&gt; Projects</a></li>
-          <li><a className="navButton" href="#contact">&lt;&gt; Contact Me</a></li>
+          {sections.map(({ id, label }) => (
+            <li key={id}>
+              <a className="navButton" href={`#${id}`} onClick={() => jumpTo(id)} aria-current={active === id ? 'location' : undefined}>
+                &lt;&gt; {label}
+              </a>
+            </li>
+          ))}
         </ul>
-        <WireframeBG className="bg-canvas" />
-      </section>
+      </nav>
 
-      <section className="content">
-        <h1>About me</h1>
-        <p>
-          Hey, my name is Samson Mate, born in Newfoundland in 2005.
-          I am a Computer Science student at SMU and I'm hoping to get
-          into IT and Cybersecurity after I get my degree. I also enjoy
-          game development which I intend to (eventually) put here.
-          This website is meant to be a personal portfolio/website,
-          and a place to centralize all my work.
-        </p>
-
-        <h1 id="skills">Skills (WIP)</h1>
-        <SkillsTable 
-        languages={languages}
-        libraries={libraries}
-        tools={tools}
-        other={other}
-        ></SkillsTable>
-
-        <h1 id="projects">Projects</h1>
-        <p>
-          I don't have any public projects right now, but I do have some
-          private ones. If you want to see them, please contact me.
-        </p>
-
-        <h1 id="contact">Contact Me</h1> {/* Thinking I'll make a cool thing for these */}
-        <ul>
-          <li><a href="https://github.com/SamsonMate">GitHub</a></li>
-          <li><a href="mailto:samsonpmate%40gmail.com?subject=&body=Hello,">samsonpmate@gmail.com</a></li>
-        </ul>
-      </section>
+      <main className="content">
+        {sections.map(({ id, Section }) => (
+          <section key={id} id={id}><Section /></section>
+        ))}
+      </main>
     </div>
   )
 }

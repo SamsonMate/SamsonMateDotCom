@@ -2,7 +2,6 @@ export type Point3D = {
     x: number;
     y: number;
     z: number;
-    color: string;
     connections: number[];
 };
 
@@ -35,58 +34,24 @@ export const project = (point: Point3D, width: number, height: number): [number,
     return [x, y];
 };
 
-export const createHexagonPoints = (): Point3D[] => {
-    const radius = 100;
-    const height = 100;
-    const points: Point3D[] = [];
-
-    for (let i = 0; i < 6; i++) {
-        const angle = (i / 6) * 2 * Math.PI;
-        const x = radius * Math.cos(angle);
-        const z = radius * Math.sin(angle);
-        points.push({
-            x,
-            y: -height / 2,
-            z,
-            color: "white",
-            connections: [(i + 1) % 6, i + 6],
-        });
-    }
-
-    for (let i = 0; i < 6; i++) {
-        const angle = (i / 6) * 2 * Math.PI;
-        const x = radius * Math.cos(angle);
-        const z = radius * Math.sin(angle);
-        points.push({
-            x,
-            y: height / 2,
-            z,
-            color: "white",
-            connections: [((i + 1) % 6) + 6],
-        });
-    }
-
-    return points;
-};
-
 export const createIcosahedronPoints = (): Point3D[] => {
     const t = (1 + Math.sqrt(5)) / 2;
     const s = 100; // scale
     const vertices: Point3D[] = [
-        { x: -1, y: t, z: 0, color: "white", connections: [] },
-        { x: 1, y: t, z: 0, color: "white", connections: [] },
-        { x: -1, y: -t, z: 0, color: "white", connections: [] },
-        { x: 1, y: -t, z: 0, color: "white", connections: [] },
+        { x: -1, y: t, z: 0, connections: [] },
+        { x: 1, y: t, z: 0, connections: [] },
+        { x: -1, y: -t, z: 0, connections: [] },
+        { x: 1, y: -t, z: 0, connections: [] },
 
-        { x: 0, y: -1, z: t, color: "white", connections: [] },
-        { x: 0, y: 1, z: t, color: "white", connections: [] },
-        { x: 0, y: -1, z: -t, color: "white", connections: [] },
-        { x: 0, y: 1, z: -t, color: "white", connections: [] },
+        { x: 0, y: -1, z: t, connections: [] },
+        { x: 0, y: 1, z: t, connections: [] },
+        { x: 0, y: -1, z: -t, connections: [] },
+        { x: 0, y: 1, z: -t, connections: [] },
 
-        { x: t, y: 0, z: -1, color: "white", connections: [] },
-        { x: t, y: 0, z: 1, color: "white", connections: [] },
-        { x: -t, y: 0, z: -1, color: "white", connections: [] },
-        { x: -t, y: 0, z: 1, color: "white", connections: [] },
+        { x: t, y: 0, z: -1, connections: [] },
+        { x: t, y: 0, z: 1, connections: [] },
+        { x: -t, y: 0, z: -1, connections: [] },
+        { x: -t, y: 0, z: 1, connections: [] },
     ].map((p) => ({ ...p, x: p.x * s, y: p.y * s, z: p.z * s }));
 
     // Define the 30 unique edges of the icosahedron using vertex indices
@@ -121,7 +86,6 @@ export const createIcosahedronPoints = (): Point3D[] => {
         [7, 8],
         [8, 9],
         [10, 11],
-        [6, 3],
     ];
 
     // Add connections based on edges

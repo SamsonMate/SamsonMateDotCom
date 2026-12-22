@@ -1,0 +1,57 @@
+/*
+ * Colour palette for the whole site. Two layers:
+ *   1. Shades: the raw colours, lightest (50) to darkest (950). Same in both themes.
+ *   2. Roles: what a colour is for. light-dark(light theme, dark theme) picks the shade.
+ *
+ * Rules
+ *   - Components use roles only, never a shade or a raw hex value.
+ *   - Text needs 4.5:1 contrast with what is behind it; large text, outlines and icons need 3:1.
+ *   - Light mode text is black, apart from blue text.
+ *   - Blue means "interactive or selected". Everything else is grey.
+ */
+:root {
+  /* ---- 1. Shades ---- */
+  --blue-50: #f0f1ff;
+  --blue-100: #e2e4ff;
+  --blue-200: #c8ccff;
+  --blue-300: #a3a9ff;
+  --blue-400: #747bff;
+  --blue-500: #646cff;
+  --blue-600: #535bf2; /* main blue */
+  --blue-700: #4249d1;
+  --blue-800: #343aa3;
+  --blue-900: #282c7a;
+  --blue-950: #171947;
+
+  --grey-0: #ffffff;
+  --grey-50: #f7f8fa;
+  --grey-100: #eceef2;
+  --grey-200: #d8dbe2;
+  --grey-300: #b9bdc7;
+  --grey-400: #8f949f;
+  --grey-500: #6e737e;
+  --grey-600: #545862;
+  --grey-700: #3c4049;
+  --grey-800: #262932;
+  --grey-900: #15181f;
+  --grey-950: #0b0d14;
+  --grey-1000: #000000;
+
+  /* ---- 2. Roles ----                 light            dark                                 */
+  color-scheme: light dark; /* follow the visitor's system until they use the switch */
+  --background:   light-dark(var(--grey-0),   var(--grey-1000)); /* page                      */
+  --surface:      light-dark(var(--grey-50),  var(--grey-950));  /* hexagons, prompts, inputs */
+  --control:      light-dark(var(--grey-100), var(--grey-800));  /* buttons                   */
+  --text:         light-dark(var(--grey-1000), var(--grey-200)); /* body text                 */
+  --text-strong:  light-dark(var(--grey-1000), var(--grey-0));   /* nav, icons, dividers      */
+  --text-muted:   light-dark(var(--grey-1000), var(--grey-300)); /* secondary text            */
+  --border:       light-dark(var(--grey-500), var(--grey-500));  /* resting outlines          */
+  --divider:      light-dark(var(--grey-300), var(--grey-700));  /* faint, decorative lines   */
+  --accent:       light-dark(var(--blue-600), var(--blue-600));  /* hover and selected        */
+  --on-accent:    light-dark(var(--grey-0),   var(--grey-0));    /* text on top of accent     */
+  --link:         light-dark(var(--blue-600), var(--blue-500));  /* links in text             */
+  --backdrop:     rgb(0 0 0 / 0.6);                              /* dims the page behind a prompt */
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
