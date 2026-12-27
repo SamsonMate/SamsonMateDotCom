@@ -2,8 +2,6 @@ function Experience() {
   return (
     <>
       <h2>Experience</h2>
-      <p><a href="/resume.pdf" target="_blank" rel="noreferrer">Download resume (PDF)</a></p>
-
       <h3>Education</h3>
       <h4>Saint Mary's University, Halifax, NS | Expected Apr 2027</h4>
       <p>BSc Honours in Computing Science, Minor in Mathematics. GPA 3.7/4.30. Dean's List.</p>
