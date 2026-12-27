@@ -16,8 +16,10 @@ export const projects: Project[] = [
         tech: "Python, NetworkX, Azure",
         dates: "Sep – Dec 2026",
         bullets: [
-            "Collected 31 days of live Halifax Transit data with an Azure VM and Blob Storage and modelled the system as a network graph.",
-            "Used standard and temporal network analysis to identify Mumford Terminal as the worst delay source in Halifax Regional Municipality, starting 73 delays per day.",
+            "Collected 31 days of live Halifax Transit data with an Azure VM and Blob Storage, then modelled 3.5M+ stop-to-stop bus movements across 2,343 stops as a temporal network.",
+            "On a 2-person team, measured where delays start, how long they last and how concentrated they are, testing key patterns against randomized data.",
+            "Found that 5% of route segments account for 47% of added delay, twice the share expected by chance, and that a typical 2+ minute delay lasts 8 stops.",
+            "Identified Mumford Terminal Bay 2 as the network's most critical stop: more of the fastest paths run through it than any other, and the most 2+ minute delays start there (73 per day).",
         ],
         images: [
             { src: "/projects/halifax-map.webp", alt: "Map of Halifax bus routes in the afternoon rush, coloured by how much time buses lose on each stretch" },
