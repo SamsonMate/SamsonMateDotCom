@@ -15,19 +15,19 @@ export const projects: Project[] = [
         dates: "Sep – Dec 2026",
         bullets: [
             "Collected 31 days of live Halifax Transit data with an Azure VM and Blob Storage and modelled the system as a network graph.",
-            "Used standard and temporal network analysis to identify Mumford Terminal as the worst stop in Halifax Regional Municipality for delays.",
+            "Used standard and temporal network analysis to identify Mumford Terminal as the worst delay source in Halifax Regional Municipality, starting 73 delays per day.",
         ],
         link: "https://github.com/SamsonMate/HalifaxTransitTemporalNetwork",
     },
     {
-        name: "Fog World (2D Game)",
-        tech: "Unity, C#",
-        dates: "Sep – Dec 2026",
+        name: "Superpixel Image Classifier GCN",
+        tech: "Python, PyTorch, PyTorch Geometric",
+        dates: "Jan – Apr 2026",
         bullets: [
-            "Programmed most of the gameplay on a 3-person team: player movement, weapons, a grappling hook, AI for over a dozen enemy types, and the HUD.",
-            "Built a real-time fog system that redraws only the map chunks that changed, every 10 frames, to improve performance.",
+            "Built a graph neural network that classifies images from superpixel graphs, using the 60,000-image CIFAR-10 dataset.",
+            "Represented each image as a graph of about 50 colour regions.",
         ],
-        link: "https://github.com/DenzHa24/Fog-World",
+        link: "https://github.com/SamsonMate/Superpixel_Image_Classification_GCN_3834",
     },
     {
         name: "Woodland Conservation Website",
@@ -42,13 +42,14 @@ export const projects: Project[] = [
         link: "https://github.com/RedactedWoodlandProject/WoodlandConservationWebsite",
     },
     {
-        name: "Superpixel Image Classifier GCN",
-        tech: "Python, PyTorch, PyTorch Geometric",
-        dates: "Jan – Apr 2026",
+        name: "Fog World (2D Game)",
+        tech: "Unity, C#",
+        dates: "Sep – Dec 2026",
         bullets: [
-            "Built a graph neural network that classifies images from superpixel graphs, using the 60,000-image CIFAR-10 dataset.",
+            "Programmed most of the gameplay on a 3-person team: player movement, weapons, a grappling hook, AI for over a dozen enemy types, and the HUD.",
+            "Built a real-time fog system that redraws only the map chunks that changed, every 10 frames, to improve performance.",
         ],
-        link: "https://github.com/SamsonMate/Superpixel_Image_Classification_GCN_3834",
+        link: "https://github.com/DenzHa24/Fog-World",
     },
     {
         name: "Error-correcting code simulations",
