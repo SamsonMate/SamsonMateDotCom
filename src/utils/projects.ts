@@ -38,7 +38,7 @@ export const projects: Project[] = [
             "Built an image gallery where visitors upload photos, staff approve them and approved photos go live on the site.",
             "Designed accessible, mobile-first pages, tested with Cypress and GitHub Actions CI.",
         ],
-        link: "https://github.com/RedactedWoodlandProject/WoodlandConservationWebsite",
+        // No link on purpose: this project is not meant to be linked publicly
     },
     {
         name: "Superpixel Image Classifier GCN",
