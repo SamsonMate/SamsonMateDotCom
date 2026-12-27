@@ -142,6 +142,8 @@
 .hex-measure {
   position: absolute;
   visibility: hidden;
+  height: 0; /* the copies would otherwise stretch the page */
+  overflow: hidden;
 }
 
 .hex-measure .hex-content {

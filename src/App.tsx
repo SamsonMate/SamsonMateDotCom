@@ -6,7 +6,6 @@ import MotionToggle from './components/MotionToggle'
 import About from './sections/About'
 import Experience from './sections/Experience'
 import Projects from './sections/Projects'
-import Skills from './sections/Skills'
 import Contact from './sections/Contact'
 import { useMotion } from './utils/useMotion'
 
@@ -14,7 +13,6 @@ const sections = [
   { id: 'about', label: 'About Me', Section: About },
   { id: 'experience', label: 'Experience', Section: Experience },
   { id: 'projects', label: 'Projects', Section: Projects },
-  { id: 'skills', label: 'Tech Skills', Section: Skills },
   { id: 'contact', label: 'Contact', Section: Contact },
 ]
 

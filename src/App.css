@@ -277,21 +277,6 @@
   opacity: 1;
 }
 
-.skills-list dt {
-  display: inline;
-  font-weight: bold;
-  margin-right: 0.4em;
-}
-
-.skills-list dd {
-  display: inline;
-  margin: 0;
-}
-
-.skills-list > div {
-  margin-bottom: 0.4em;
-}
-
 /* Opens a prompt but should look like the links around it */
 .contact-list li > button {
   border: none;

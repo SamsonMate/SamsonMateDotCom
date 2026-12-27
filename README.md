@@ -1,6 +1,6 @@
 # SamsonMate.com
 
-My personal website: a single scrolling page with my experience, projects, my tech skills and how to contact me.
+My personal website: a single scrolling page with my experience, projects and how to contact me.
 
 Built with **React 19**, **TypeScript** and **Vite**, with plain CSS. The honeycomb, background animation, search and theming are written from scratch, with no UI, animation or layout library.
 
@@ -57,7 +57,6 @@ src/
   sections/            One file per section of the page
   utils/
     projects.ts        Project data
-    skills.ts          Skill data
     hexLayout.ts       Hexagon positions
     hexLayout.test.ts  Checks for those positions
     drawShapes.ts      Drawing the 3D shapes in each style
@@ -75,7 +74,6 @@ src/
 | To change | Edit |
 |---|---|
 | Projects | `src/utils/projects.ts` |
-| Tech Skills | `src/utils/skills.ts` |
 | About, experience, contact | The matching file in `src/sections/` |
 | Resume PDF | Overwrite `public/resume.pdf`, without a phone number |
 | Section order or names | The `sections` list in `src/App.tsx` |
