@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
-import { gridHeight, hexLayout, openSizes } from '../utils/hexLayout'
+import { hexLayout } from '../utils/hexLayout'
 import Icon from '../components/Icon'
-import { github } from '../utils/icons'
+import { close, github } from '../utils/icons'
 import { projects, type Project } from '../utils/projects'
 import './Projects.css'
 
@@ -22,25 +22,35 @@ function Picture({ src, alt }: { src: string; alt: string }) {
   )
 }
 
-/** measuring keeps the picture's space but doesn't load it */
+/** measuring keeps the pictures' space but doesn't load them */
 function Details({ project: p, measuring }: { project: Project; measuring?: boolean }) {
   return (
     <>
       <h3>{p.name}</h3>
       <p>{p.tech}{p.dates && ` | ${p.dates}`}</p>
-      {p.image && <div className="hex-picture">{!measuring && <Picture {...p.image} />}</div>}
       {p.bullets.length > 0 && <ul>{p.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
       {p.link && <p><a className="icon-link" href={p.link} target="_blank" rel="noreferrer"><Icon path={github} />View on GitHub</a></p>}
+      {p.images && (
+        <div className="hex-pictures">
+          {p.images.map((image) => (
+            <a key={image.src} href={image.src} target="_blank" title="Open full size">{!measuring && <Picture {...image} />}</a>
+          ))}
+        </div>
+      )}
+      {p.imageNote && (
+        <p className="hex-note">
+          {p.imageNote.link ? <a href={p.imageNote.link} target="_blank" rel="noreferrer">{p.imageNote.text}</a> : p.imageNote.text}
+        </p>
+      )}
     </>
   )
 }
 
-// TODO: add a screenshot or GIF for each project (see image in projects.ts)
 function Projects() {
   const [query, setQuery] = useState('')
   const [openName, setOpenName] = useState<string | null>(null)
   const [hoverName, setHoverName] = useState<string | null>(null)
-  const [size, setSize] = useState({ width: 0, content: 0 })
+  const [size, setSize] = useState({ width: 0, rows: [] as number[] })
   const gridRef = useRef<HTMLUListElement>(null)
   const measureRef = useRef<HTMLDivElement>(null)
   const justToggled = useRef(false)
@@ -53,15 +63,16 @@ function Projects() {
   const openIndex = matches.findIndex((p) => p.name === openName)
 
   useLayoutEffect(() => {
+    const copies = [...measureRef.current!.children] as HTMLElement[]
     const measure = () => {
       const width = gridRef.current!.clientWidth
-      measureRef.current!.style.width = `${openSizes(width).big}px`
-      setSize({ width, content: measureRef.current!.offsetHeight })
+      measureRef.current!.style.width = `${width}px`
+      setSize({ width, rows: copies.map((copy) => copy.offsetHeight) })
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(gridRef.current!)
-    observer.observe(measureRef.current!)
+    copies.forEach((copy) => observer.observe(copy))
     return () => observer.disconnect()
   }, [])
 
@@ -78,15 +89,12 @@ function Projects() {
     }
   }
 
-  // From all projects, not just the matches, so searching never changes it
-  const height = gridHeight(projects.length, size.width, size.content)
-  const cells = hexLayout(
+  const { cells, height } = hexLayout(
     matches.length,
     openIndex,
     matches.findIndex((p) => p.name === hoverName),
     size.width,
-    size.content,
-    height,
+    size.rows[projects.findIndex((p) => p.name === openName)] ?? 0,
   )
 
   return (
@@ -103,7 +111,7 @@ function Projects() {
           setHoverName(null)
         }}
       />
-      {/* Hidden copies of every description, stacked, so the tallest one sets how much space to reserve */}
+      {/* Hidden copies of every open row, to know how tall each one will be */}
       <div className="hex-measure" ref={measureRef} aria-hidden="true">
         {projects.map((p) => <div className="hex-content" key={p.name}><Details project={p} measuring /></div>)}
       </div>
@@ -135,7 +143,7 @@ function Projects() {
             >
               {isOpen ? (
                 <>
-                  <button className="hex-close" onClick={() => toggle(i, null)}>&times; Close</button>
+                  <button className="hex-close" aria-label="Close" title="Close" onClick={() => toggle(i, null)}><Icon path={close} /></button>
                   <div className="hex-content" style={{ width }}><Details project={p} /></div>
                 </>
               ) : (

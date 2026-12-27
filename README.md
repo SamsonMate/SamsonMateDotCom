@@ -6,7 +6,7 @@ Built with **React 19**, **TypeScript** and **Vite**, with plain CSS. The honeyc
 
 ## Features
 
-- [Honeycomb of projects](#hexagon-tiling) that grow in place when opened and push their neighbours aside
+- [Honeycomb of projects](#hexagon-tiling) that stretch into a full-width row when opened
 - [Live project search](#project-search)
 - [Two drifting 3D wireframes](#moving-background) in the style of an old vector monitor, with a pause button
 - A [secret sandbox](#secret-sandbox), linked from the bottom of the page
@@ -44,6 +44,7 @@ index.html             Page shell, description and link preview tags
 retro.html             Page shell of the secret sandbox
 public/
   _headers             Security and caching headers, read by Cloudflare
+  projects/            Project pictures
   preview.png          Picture shown when the site is shared
   theme.js             Applies the saved theme before the first paint
 src/
@@ -80,15 +81,18 @@ src/
 | Section order or names | The `sections` list in `src/App.tsx` |
 | Colours | `src/palette.css` |
 
-Projects need a `name`, `tech` and `bullets` (which can be empty); `dates`, `link` and `image` are optional. The honeycomb and search pick up new ones automatically.
+Projects need a `name`, `tech` and `bullets` (which can be empty); `dates`, `link`, `images` and `imageNote` are optional. The honeycomb and search pick up new ones automatically.
 
-To show a picture or GIF inside a project's hexagon, put the file in `public/projects/` and add this to the project:
+To show one or two pictures or GIFs in a project's row, put the files in `public/projects/` and add this to the project:
 
 ```ts
-image: { src: "/projects/fog-world.gif", alt: "The player grappling across the fog" },
+images: [
+    { src: "/projects/fog-world.gif", alt: "The player grappling across the fog" },
+],
+imageNote: { text: "Optional small print, such as a photo credit", link: "https://..." },
 ```
 
-It's shown at 320 × 180, so 640 × 360 looks sharp. Other shapes are fitted in without cropping. It only loads when the hexagon is opened, and GIFs hold still while animations are paused.
+Two sit side by side, or one under the other on phones, at up to 560 pixels wide each. Clicking a picture opens the file itself, so 960 × 540 is a good size. Other shapes are fitted in without cropping. Pictures only load when the hexagon is opened, and GIFs hold still while animations are paused.
 
 ## How it works
 
@@ -102,17 +106,11 @@ CSS has no honeycomb layout, so `hexLayout.ts` calculates the centre and size of
 
 **Hover.** The hexagon grows by 8%. Each of the others slides away in the direction of the edge facing it, so no gap gets smaller.
 
-**Opening.** The hexagon grows around its own centre, and the rest shrink to one smaller size and slot back together around it:
+**Opening.** The hexagon stretches into a row across the whole page, with corners cut parallel to the hexagons' edges. The rest keep their size, column and order: the ones before it stay where they are, and the ones after it move straight down. The gap above and below the row is the same 12px. One project is open at a time.
 
-1. Hexagons in the same row stay on their side of it. In the top or bottom row they also slide half a row, so the next row can share the space beside it.
-2. The other rows fill in from the outside. For each hexagon, the code works out every line it could rest against: the page edges, 12px from each hexagon already placed, and half a hexagon either side of the open one's tip.
-3. Where two of those lines cross is a snug spot. The free one closest to the hexagon's place in the honeycomb wins, as long as its row stays in order and on the same side of the open one.
-4. On phones there's no room beside it, so earlier hexagons go above it and later ones below.
-5. If the result would reach the search bar or the next section, everything moves together to stay clear.
+The section grows to fit the open row, which moves the sections below it. Each row is only as tall as its own project needs, measured from hidden copies.
 
-**Reserved space.** The section is always tall enough for any project to be open, so opening one never moves the rest of the page. That height comes from the longest description, measured from hidden copies.
-
-`hexLayout.test.ts` tries many combinations of page width, project count, text height and open or hovered hexagon. It checks that nothing overlaps, leaves the reserved space or swaps places, that every hexagon is slotted against another, and that the row rule holds.
+`hexLayout.test.ts` tries many combinations of page width, project count, row height and open or hovered hexagon. It checks the gaps, that the row fills the page, that nothing else changes size, column or order, and that the row rule holds.
 
 ### Project search
 

@@ -78,7 +78,7 @@
   border-radius: 50%;
 }
 
-:root[data-motion="off"] * {
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after {
   transition: none !important;
   animation: none !important;
 }

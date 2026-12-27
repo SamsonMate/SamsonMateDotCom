@@ -1,22 +1,25 @@
 .hex-grid {
   position: relative;
-  max-width: 52rem;
+  max-width: 75rem;
   margin: 1.5rem 0;
   padding: 0;
   list-style: none;
+  transition: height 0.35s ease;
 }
 
 /* The hexagon itself is the outline colour; ::before is the fill, inset by the outline width */
-.hex, .hex::before {
+.hex, .hex::before, .hex-close, .hex-close::before {
+  /* The top and bottom tips are two points each, which move apart when the hexagon stretches into a row */
   clip-path: polygon(
-    50% 0, 100% var(--cap), 100% calc(100% - var(--cap)),
-    50% 100%, 0 calc(100% - var(--cap)), 0 var(--cap)
+    var(--tip) 0, calc(100% - var(--tip)) 0, 100% var(--cap), 100% calc(100% - var(--cap)),
+    calc(100% - var(--tip)) 100%, var(--tip) 100%, 0 calc(100% - var(--cap)), 0 var(--cap)
   );
   transition: transform 0.35s ease, width 0.35s ease, height 0.35s ease, clip-path 0.35s ease, background-color 0.2s;
 }
 
 .hex {
   --line: 2px;
+  --tip: 50%;
   container-type: size; /* lets the text below scale with the hexagon */
   position: absolute;
   top: 0;
@@ -38,7 +41,12 @@
 }
 
 .hex.open {
+  --tip: calc(var(--cap) * 1.7321); /* sqrt(3) keeps the corners parallel to the hexagons' edges */
   z-index: 1;
+}
+
+.hex.open::before {
+  --tip: calc(var(--cap) * 1.7321 - var(--line) * 1.5); /* keeps the outline of the corners as thick as the rest */
 }
 
 .hex-button {
@@ -76,50 +84,81 @@
   }
 }
 
+/* A small hexagon, outlined the same way as the big ones */
 .hex-close {
+  --tip: 50%;
+  --cap: 25%;
   position: absolute;
-  top: calc(var(--cap) * 0.45);
-  left: 50%;
+  top: 1.25rem;
+  right: 2.5rem;
   z-index: 1;
-  transform: translateX(-50%);
-  padding: 0.35rem 0.8rem;
-  border-color: var(--accent);
-  background: var(--control);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 3.175rem; /* width x 2/sqrt(3) */
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--accent);
   color: var(--text-strong);
-  white-space: nowrap;
 }
 
-.hex-close:hover {
-  background: var(--accent-fill);
+.hex-close::before {
+  content: "";
+  position: absolute;
+  inset: 2.3px 2px;
+  z-index: -1;
+  background: var(--control);
+}
+
+.hex-close:focus {
+  outline: none; /* keyboard focus fills it with blue instead */
+}
+
+.hex-close:hover, .hex-close:focus-visible {
   color: var(--on-accent);
+}
+
+.hex-close:hover::before, .hex-close:focus-visible::before {
+  background: var(--accent-fill);
+}
+
+.hex-close .icon {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
 .hex-content {
   position: absolute;
-  top: 50%;
+  top: 0;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   box-sizing: border-box;
-  padding: 0 1.75rem;
+  padding: 1.5rem 2.5rem;
   font-size: 1rem;
   animation: hex-content-in 0.35s ease;
 }
 
 .hex-measure {
-  display: grid;
   position: absolute;
   visibility: hidden;
 }
 
 .hex-measure .hex-content {
   position: static;
-  grid-area: 1 / 1;
   transform: none;
 }
 
-.hex-content h3, .hex-content > p {
-  margin: 0.4rem 0;
-  text-align: center;
+/* Keeps the text clear of the close button */
+.hex-content::before {
+  content: "";
+  float: right;
+  width: 3.5rem;
+  height: 3.175rem;
+}
+
+.hex-content h3, .hex-content p {
+  margin: 0 0 0.4rem;
 }
 
 .hex-content h3 {
@@ -127,33 +166,50 @@
   line-height: 1.25;
 }
 
-/* A fixed shape, so the space is right before the picture has loaded */
-.hex-picture {
-  width: min(100%, 20rem);
-  aspect-ratio: 16 / 9;
-  margin: 0.5rem auto;
+.hex-content > .hex-note {
+  font-size: 0.8em;
+  color: var(--text-muted);
 }
 
-.hex-picture > * {
+.hex-content ul {
+  margin: 0.75rem 0;
+  padding-left: 1.2rem;
+}
+
+.hex-pictures {
+  display: flex;
+  flex-wrap: wrap; /* one under the other on phones */
+  gap: 0.75rem;
+  margin: 1rem 0 0.5rem;
+}
+
+/* A fixed shape, so the space is right before the picture has loaded */
+.hex-pictures a {
+  flex: 1 1 16rem;
+  max-width: 35rem;
+  aspect-ratio: 16 / 9;
+  outline: 1px solid var(--border);
+}
+
+.hex-pictures a:hover, .hex-pictures a:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.hex-pictures img, .hex-pictures canvas {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain; /* other shapes are fitted in whole, not cropped */
 }
 
-:root:not([data-motion="off"]) .hex-picture canvas,
-:root[data-motion="off"] .hex-picture img {
+:root:not([data-motion="off"]) .hex-pictures canvas,
+:root[data-motion="off"] .hex-pictures img {
   display: none;
 }
 
-.hex-content ul {
-  margin: 0.5rem 0;
-  padding-left: 1.2rem;
-}
-
-@media (max-width: 480px) { /* phones: smaller text keeps the open hexagon short */
+@media (max-width: 480px) { /* phones: smaller text keeps the open row short */
   .hex-content {
-    padding: 0 1.1rem;
+    padding: 1rem 1.25rem;
     font-size: 0.875rem;
     line-height: 1.4;
   }
@@ -163,8 +219,8 @@
   }
 
   .hex-close {
-    padding: 0.25rem 0.7rem;
-    font-size: 0.9rem;
+    top: 0.75rem;
+    right: 1.25rem;
   }
 }
 

@@ -4,8 +4,10 @@ export type Project = {
     dates?: string;
     bullets: string[];
     link?: string;
-    /** A picture or GIF in public/projects/, and a description of it for people who can't see it */
-    image?: { src: string; alt: string };
+    /** Pictures or GIFs in public/projects/, each with a description for people who can't see it. Two sit side by side, or stacked on phones. */
+    images?: { src: string; alt: string }[];
+    /** Small print under the pictures, such as photo credits */
+    imageNote?: { text: string; link?: string };
 }
 
 export const projects: Project[] = [
@@ -17,6 +19,10 @@ export const projects: Project[] = [
             "Collected 31 days of live Halifax Transit data with an Azure VM and Blob Storage and modelled the system as a network graph.",
             "Used standard and temporal network analysis to identify Mumford Terminal as the worst delay source in Halifax Regional Municipality, starting 73 delays per day.",
         ],
+        images: [
+            { src: "/projects/halifax-map.webp", alt: "Map of Halifax bus routes in the afternoon rush, coloured by how much time buses lose on each stretch" },
+            { src: "/projects/halifax-rush-hours.webp", alt: "Bar chart of average bus delay by time of day, peaking at 3.8 minutes in the morning rush and 5.4 minutes in the afternoon rush" },
+        ],
         link: "https://github.com/SamsonMate/HalifaxTransitTemporalNetwork",
     },
     {
@@ -27,6 +33,11 @@ export const projects: Project[] = [
             "Built a graph neural network that classifies images from superpixel graphs, using the 60,000-image CIFAR-10 dataset.",
             "Represented each image as a graph of about 50 colour regions.",
         ],
+        images: [
+            { src: "/projects/superpixel-steps.webp", alt: "A photo of a rooster split into coloured patches, then turned into a graph with one dot per patch" },
+            { src: "/projects/superpixel-predictions.webp", alt: "Eight test photos with the model's guesses: three right and five wrong" },
+        ],
+        imageNote: { text: "The model gets about 55% of test images right." },
         link: "https://github.com/SamsonMate/Superpixel_Image_Classification_GCN_3834",
     },
     {
@@ -38,6 +49,12 @@ export const projects: Project[] = [
             "Built an image gallery where visitors upload photos, staff approve them and approved photos go live on the site.",
             "Designed accessible, mobile-first pages, tested with Cypress and GitHub Actions CI.",
         ],
+        images: [
+            { src: "/projects/woodland-home.webp", alt: "The Woodland Conservation Site home page in dark mode, with a mossy forest photo" },
+            { src: "/projects/woodland-phones.webp", alt: "The photo gallery and the photo upload page on two phones" },
+        ],
+        // Most of the photos are under Creative Commons licences that require this credit
+        imageNote: { text: "Nature photos: Wikimedia Commons (credits)", link: "https://github.com/RedactedWoodlandProject/WoodlandConservationWebsite/blob/main/IMAGE_CREDITS.md" },
         // Link the repo only, never a running copy of the website
         link: "https://github.com/RedactedWoodlandProject/WoodlandConservationWebsite",
     },
@@ -48,6 +65,10 @@ export const projects: Project[] = [
         bullets: [
             "Programmed most of the gameplay on a 3-person team: player movement, weapons, a grappling hook, AI for over a dozen enemy types, and the HUD.",
             "Built a real-time fog system that redraws only the map chunks that changed, every 10 frames, to improve performance.",
+        ],
+        images: [
+            { src: "/projects/fog-world-shotgun.webp", alt: "The hooded player in mid-air, firing a shotgun that clears a path through the fog" },
+            { src: "/projects/fog-world-sniper.webp", alt: "A robot sniper aiming its red laser at the player through a tunnel in the fog" },
         ],
         link: "https://github.com/DenzHa24/Fog-World",
     },
@@ -61,6 +82,10 @@ export const projects: Project[] = [
         name: "Personal website",
         tech: "React, TypeScript",
         bullets: ["The site you're on now."],
+        images: [
+            { src: "/projects/website-light.webp", alt: "The Projects section of this site in light mode, with wireframe shapes drifting behind it" },
+            { src: "/projects/website-sandbox.webp", alt: "The shape sandbox, with wireframe shapes being thrown towards a recycle bin" },
+        ],
         link: "https://github.com/SamsonMate/SamsonMateDotCom",
     },
 ];
