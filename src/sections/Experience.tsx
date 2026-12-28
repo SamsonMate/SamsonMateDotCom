@@ -7,9 +7,9 @@ function Experience() {
       <p>BSc Honours in Computing Science, Minor in Mathematics. GPA 3.7/4.30. Dean's List.</p>
 
       <h3>Work Experience</h3>
-      <h4>Senior Associate, Philthy Philly's, Halifax, NS | Oct 2023 – Nov 2024</h4>
+      <h4>Senior Associate, Philthy Philly's, Halifax, NS | Oct 2023 – Nov 2025</h4>
       <ul>
-        <li>Supervised shifts in a high-volume restaurant, assigning tasks by each person's strengths and resolving team conflicts.</li>
+        <li>Led and supervised shifts and trained staff in a high-volume restaurant, assigning tasks by each person's strengths and resolving team conflicts.</li>
         <li>Resolved customer complaints and kept service running through rushes and equipment failures.</li>
       </ul>
       <h4>Associate, Mary Brown's, St. John's, NL | Mar 2022 – Aug 2023</h4>

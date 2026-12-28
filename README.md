@@ -33,14 +33,14 @@ Then open <http://localhost:5173>.
 | `npm run build` | Runs the tests and type-checks, then builds the site into `dist/` |
 | `npm run preview` | Serves the built site locally |
 | `npm run lint` | Runs ESLint |
-| `npm test` | Checks the hexagon layout, movement, physics and colour contrast |
+| `npm test` | Checks the hexagon layout, movement, physics, colour contrast and the plain project list |
 
 `overrides` in `package.json` keeps `minimatch`, a package ESLint uses, on version 6. Newer versions pull in `@isaacs/nonrecursive-glob-match`, which is left out on purpose.
 
 ## Project structure
 
 ```text
-index.html             Page shell, description and link preview tags
+index.html             Page shell, link preview tags and a plain version for tools without JavaScript
 retro.html             Page shell of the secret sandbox
 public/
   _headers             Security and caching headers, read by Cloudflare
@@ -52,6 +52,7 @@ src/
   Sandbox.tsx          The secret sandbox
   palette.css          Every colour on the site
   palette.test.mjs     Contrast checks for those colours
+  staticPage.test.mjs  Checks that index.html lists every project
   index.css, App.css   Base styles and page layout
   components/          Background, theme switch, pause button and icons
   sections/            One file per section of the page
@@ -73,13 +74,13 @@ src/
 
 | To change | Edit |
 |---|---|
-| Projects | `src/utils/projects.ts` |
+| Projects | `src/utils/projects.ts`, and the plain list in `index.html` |
 | About, experience, contact | The matching file in `src/sections/` |
 | Resume PDF | Overwrite `public/resume.pdf`, without a phone number |
 | Section order or names | The `sections` list in `src/App.tsx` |
 | Colours | `src/palette.css` |
 
-Projects need a `name`, `tech` and `bullets` (which can be empty); `dates`, `link`, `images` and `imageNote` are optional. The honeycomb and search pick up new ones automatically.
+Projects need a `name`, `tech` and `bullets` (which can be empty); `dates`, `link`, `images` and `imageNote` are optional. The honeycomb and search pick up new ones automatically. The plain list in `index.html` needs the name and link added by hand, and `npm test` fails if one is missing.
 
 To show one or two pictures or GIFs in a project's row, put the files in `public/projects/` and add this to the project:
 

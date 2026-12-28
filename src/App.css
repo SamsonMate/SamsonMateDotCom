@@ -5,6 +5,13 @@
   overflow-x: hidden;
 }
 
+/* The plain version in index.html would flash before React replaces it */
+@media (scripting: enabled) {
+  #root > .content {
+    display: none;
+  }
+}
+
 .flex-container {
   display: flex;
   flex-direction: row;

@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="/theme.js"></script>
     <title>Samson Mate</title>
-    <meta name="description" content="My tech portfolio website" />
+    <meta name="description" content="Samson Mate: Computing Science Honours student at Saint Mary's University, graduating April 2027, looking for full-time software and data roles. Projects and resume." />
     <!-- Shown when the site is shared. Raise ?v= when preview.png changes, because apps keep the old picture. -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://samsonmate.com/" />
     <meta property="og:title" content="Samson Mate" />
-    <meta property="og:description" content="Portfolio website. Come look." />
+    <meta property="og:description" content="Samson Mate: Computing Science Honours student at Saint Mary's University, graduating April 2027, looking for full-time software and data roles. Projects and resume." />
     <meta property="og:image" content="https://samsonmate.com/preview.png?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="627" />
@@ -19,7 +19,27 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- For visitors and tools that don't run JavaScript. React replaces it, and App.css hides it until then. -->
+    <div id="root">
+      <main class="content">
+        <h1>Samson Mate</h1>
+        <p>Computing Science Honours student at Saint Mary's University, graduating April 2027, looking for full-time software and data roles.</p>
+        <ul>
+          <li><a href="/resume.pdf">Resume (PDF)</a></li>
+          <li><a href="https://github.com/SamsonMate">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/SamsonMate">LinkedIn</a></li>
+        </ul>
+        <h2>Projects</h2>
+        <ul>
+          <li><a href="https://github.com/SamsonMate/HalifaxTransitTemporalNetwork">Halifax Transit Delay Network Analysis</a></li>
+          <li><a href="https://github.com/SamsonMate/Superpixel_Image_Classification_GCN_3834">Superpixel Image Classifier GCN</a></li>
+          <li><a href="https://github.com/RedactedWoodlandProject/WoodlandConservationWebsite">Woodland Conservation Website</a></li>
+          <li><a href="https://github.com/DenzHa24/Fog-World">Fog World (2D Game)</a></li>
+          <li><a href="https://github.com/SamsonMate/ErrorCorrectionCodeTestScripts">Error-correcting code simulations</a></li>
+          <li><a href="https://github.com/SamsonMate/SamsonMateDotCom">Personal website</a></li>
+        </ul>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
