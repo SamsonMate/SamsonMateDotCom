@@ -19,7 +19,7 @@ export const projects: Project[] = [
             "On a 2-person team, built a Python service on an Azure VM that collected live bus data every 15 to 45 seconds for a 31-day study. It checked each download, skipped duplicates, sent alerts if collection stopped and uploaded to Azure Blob Storage nightly.",
             "Built a parser that matches GPS positions to routes and timetables to work out when each bus passed each stop and how late it was.",
             "Modelled 3.5M+ stop-to-stop bus movements across 2,343 stops as a network that changes over time, and built an interactive heatmap of the delays.",
-            "Led the analysis of where delays start and how far they spread, testing key patterns against randomized data: 5% of route segments account for 47% of added delay, twice the share expected by chance, and a typical 2+ minute delay lasts 8 stops.",
+            "Found that 5% of route segments account for 47% of added delay, twice the 24% expected by chance, and that 1 in 5 stop visits were more than 5 minutes late. Led this analysis and tested key patterns against randomized data.",
         ],
         images: [
             { src: "/projects/halifax-map.webp", alt: "Map of Halifax bus routes in the afternoon rush, coloured by how much time buses lose on each stretch" },
